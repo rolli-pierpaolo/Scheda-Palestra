@@ -43,6 +43,7 @@ try{
   setTimeout(()=>{ maybeShowOnboarding(); }, 300);
 
   setTimeout(()=>{ maybeShowInstallBanner(); }, 900);
+  setTimeout(()=>{ if(typeof offerWeekStateRecovery === 'function') offerWeekStateRecovery(); }, 1400);
 }catch(err){
   attemptSelfHealOrShowBanner();
 }

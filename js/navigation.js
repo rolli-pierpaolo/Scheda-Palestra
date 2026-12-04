@@ -465,6 +465,60 @@ function getWeeklyCompletedDays(){
   return state.completedTrainingDays || [];
 }
 
+const WEEK_RECOVERY_DISMISSED_KEY = 'scheda_wo18_week_recovery_dismissed_v1';
+function weekRecoveryCandidate(){
+  const current = Number(state.currentWeek) || 0;
+  const next = current + 1;
+  const days = state.days || [];
+  if(current !== 0 || next >= (state.weeksPerBlock || 4) || days.length < 2) return null;
+
+  const completed = [...new Set((state.completedTrainingDays || []).filter(i => Number.isInteger(i) && i >= 0 && i < days.length))];
+  if(completed.length !== days.length - 1) return null;
+
+  const daysWithNextWeekData = completed.filter(dayIdx => (days[dayIdx].esercizi || []).some(ex =>
+    (ex.sets?.[next] || []).some(set => String(set?.peso ?? '').trim() || String(set?.rip ?? '').trim())
+  ));
+  if(daysWithNextWeekData.length !== completed.length) return null;
+
+  const key = `${current}:${completed.slice().sort((a,b)=>a-b).join(',')}:${next}`;
+  const nextDayIdx = days.findIndex((_,i)=>!completed.includes(i));
+  return {current, next, completed, nextDayIdx, key};
+}
+async function offerWeekStateRecovery(){
+  const candidate = weekRecoveryCandidate();
+  if(!candidate) return;
+  try{ if(localStorage.getItem(WEEK_RECOVERY_DISMISSED_KEY) === candidate.key) return; }catch(e){}
+
+  const resume = await ViridisOptionPicker({
+    title: 'Riallinea la settimana',
+    message: `La scheda indica Settimana ${candidate.current + 1}, ma risultano dati inseriti nella Settimana ${candidate.next + 1} e ${candidate.completed.length} allenamenti registrati. Il prossimo è l’allenamento ${candidate.completed.length + 1}/${state.days.length}${state.days[candidate.nextDayIdx]?.name ? ` · ${state.days[candidate.nextDayIdx].name}` : ''}. Vuoi riprendere dalla Settimana ${candidate.next + 1}? Serie, pesi, ripetizioni e Max rimangono invariati.`,
+    cancelLabel: 'Mantieni settimana attuale',
+    cancelValue: false,
+    choices: [{label: `Riprendi Settimana ${candidate.next + 1}`, value: true}]
+  });
+  if(!resume){
+    try{ localStorage.setItem(WEEK_RECOVERY_DISMISSED_KEY, candidate.key); }catch(e){}
+    return;
+  }
+
+  if(!Array.isArray(state.completedWeeks)) state.completedWeeks = [];
+  if(!state.completedWeeks.includes(candidate.current)) state.completedWeeks.push(candidate.current);
+  state.currentWeek = candidate.next;
+  state.completedTrainingDays = candidate.completed;
+
+  const remaining = state.days.map((_,i)=>i).filter(i=>!candidate.completed.includes(i));
+  const queued = (state.trainingQueue || []).filter(i=>remaining.includes(i));
+  remaining.forEach(i=>{ if(!queued.includes(i)) queued.push(i); });
+  state.trainingQueue = queued;
+  state.currentTrainingDayIdx = queued.length ? queued[0] : null;
+
+  saveState();
+  renderDayTabs();
+  renderActive();
+  renderHome();
+  ViridisToast(`Settimana ${candidate.next + 1} ripristinata. I dati degli esercizi sono stati conservati.`);
+}
+
 
 function openNextWeekForDay(dayIdx){
 
