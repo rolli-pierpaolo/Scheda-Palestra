@@ -136,7 +136,7 @@ function renderSeriesFinish(exi,w,si,partnerExi){
   const type=Number.isInteger(partnerExi)?(ex.linkType==='jumpset'?' jump set':' superset'):(ex.sets?.[w]?.[si]?.dropset?' dropset':'');
   const done=seriesUIFinished(seriesUIEntries(exi,w,si,partnerExi));
   const compact=!type&&!maxEntriesAfter(ex,w,si).length;
-  const label=done?'Serie'+type+' completata':'Completa serie'+type;
+  const label=done?'Serie'+type+' completata':Number.isInteger(partnerExi)&&ex.linkType==='jumpset'?'Completa giro jump set':Number.isInteger(partnerExi)?'Completa coppia superset':'Completa serie'+type;
   return `<button type="button" class="series-finish${compact?' compact':''}${done?' is-finished':''}" aria-label="${label} ${si+1}" title="${label}" aria-pressed="${done}" data-finish-ex="${exi}" data-finish-week="${w}" data-finish-set="${si}" onclick="completeSeriesUI(${exi},${w},${si},${Number.isInteger(partnerExi)?partnerExi:'null'},this)">${compact?'✓':(done?'✓ ':'')+label}</button>`;
 }
 function completeSeriesUI(exi,w,si,partnerExi,button){
@@ -219,9 +219,30 @@ function updateSeriesFinishButton(button,animate=false){
   }
   if(animate)ViridisMotion.resize(group,beforeHeight);
 }
-function refreshAllSeriesFinishUI(){document.querySelectorAll('[data-finish-ex]').forEach(button=>updateSeriesFinishButton(button));}
+function refreshAllSeriesFinishUI(){document.querySelectorAll('[data-finish-ex]').forEach(button=>updateSeriesFinishButton(button));refreshCurrentSeriesFocus();}
 function refreshSeriesFinishUI(exi,w){
   document.querySelectorAll(`[data-finish-ex="${exi}"][data-finish-week="${w}"]`).forEach(button=>updateSeriesFinishButton(button,true));
+  refreshCurrentSeriesFocus();
+}
+function refreshCurrentSeriesFocus(){
+  const slide=document.querySelector('#viewActive .ex-carousel-slide.current');
+  if(!slide)return;
+  const week=slide.querySelector(`.week-block[data-week="${state.currentWeek||0}"]`);
+  if(!week)return;
+  const groups=[...week.querySelectorAll('.set-series-group,.linked-set-group')];
+  const active=groups.find(group=>group.querySelector('.series-finish')?.getAttribute('aria-pressed')!=='true')||null;
+  groups.forEach(group=>{
+    const isActive=group===active;
+    group.classList.toggle('is-current-set',isActive);
+    if(isActive)group.setAttribute('aria-current','step');else group.removeAttribute('aria-current');
+    let badge=group.querySelector(':scope > .series-active-indicator');
+    if(isActive&&!badge){
+      badge=document.createElement('span');
+      badge.className='series-active-indicator';
+      badge.textContent='SERIE IN CORSO';
+      group.prepend(badge);
+    }else if(!isActive)badge?.remove();
+  });
 }
 
 function workoutSaveStatus(){
@@ -234,3 +255,4 @@ function workoutSaveStatus(){
 function renderWorkoutSaveStatus(){return `<p class="workout-save-status" role="status">${escapeHtml(workoutSaveStatus())}</p>`;}
 function updateWorkoutSaveStatus(){document.querySelectorAll('.workout-save-status').forEach(el=>el.textContent=workoutSaveStatus());}
 window.addEventListener('online',updateWorkoutSaveStatus);window.addEventListener('offline',updateWorkoutSaveStatus);
+

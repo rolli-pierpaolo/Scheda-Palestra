@@ -43,7 +43,8 @@ function renderDayExerciseStrip(progress, accent, activeExi){
     const ex = day.esercizi[it.exi];
     const isCurrent = it.exi===activeExi;
     const cls = ['day-ex-chip', it.isDone?'done':'', isCurrent?'current':''].filter(Boolean).join(' ');
-    return `<button class="${cls}" style="--accent:${accent}" onpointerdown="startExerciseStripGesture(event)" onpointermove="trackExerciseStripGesture(event)" onpointerup="endExerciseStripGesture()" onclick="activateExerciseChip(${it.exi})" aria-label="Esercizio ${it.pos}: ${escapeAttr(ex.nome||'senza nome')}"><span class="day-ex-chip-pos">${it.pos}</span><span class="day-ex-chip-name">${escapeHtml(ex.nome||'Esercizio')}</span></button>`;
+    const status=it.isDone?'completato':isCurrent?'selezionato':'da fare';
+    return `<button class="${cls}" style="--accent:${accent}" onpointerdown="startExerciseStripGesture(event)" onpointermove="trackExerciseStripGesture(event)" onpointerup="endExerciseStripGesture()" onclick="activateExerciseChip(${it.exi})" aria-current="${isCurrent?'step':'false'}" aria-label="Esercizio ${it.pos}: ${escapeAttr(ex.nome||'senza nome')}, ${status}"><span class="day-ex-chip-pos">${it.pos}</span><span class="day-ex-chip-name">${escapeHtml(ex.nome||'Esercizio')}</span></button>`;
   }).join('');
   return `<div class="day-ex-strip" id="dayExStrip">${chips}<button type="button" class="day-add-exercise" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button></div>`;
 }
@@ -123,6 +124,7 @@ function goToExerciseSlide(exi){
     const currentChip = document.querySelector('#dayExStrip .day-ex-chip.current');
     if(currentChip && typeof currentChip.scrollIntoView === 'function') currentChip.scrollIntoView({block:'nearest',inline:'center',behavior:prefersReducedMotion()?'instant':'smooth'});
   });
+  refreshCurrentSeriesFocus();
   pulseCurrentExerciseChip();
 }
 function updateWorkoutTopbarTitle(){
@@ -1887,6 +1889,10 @@ function findLinkedPartner(exi){
   return null;
 }
 function exerciseLinkLabel(ex){return ex.linkType==='jumpset'?'Jump set':ex.linkType==='dropset'?'Drop set':'Superset';}
+function renderExerciseLinkConnector(ex){
+  const label=exerciseLinkLabel(ex);
+  return `<span class="exercise-link-label linked-exercise-connector" aria-label="${escapeAttr(label)}"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8 7 6a4 4 0 0 0-6 6l4 4a4 4 0 0 0 6 0l2-2"/><path d="m15 16 2 2a4 4 0 0 0 6-6l-4-4a4 4 0 0 0-6 0l-2 2"/></svg><b>${escapeHtml(label.toUpperCase())}</b></span>`;
+}
 function openLinkPicker(exi){
   linkPickerExi = exi;
   linkPickerPartnerExi = null;
@@ -2074,7 +2080,7 @@ const isFutureWeek = w > state.currentWeek;
           <div class="set-label">${roman}</div>
           <div class="linked-sub-rows">
             <div class="linked-sub-row">${linkedSubRowInputsHtml(exA, exiA, w, si)}</div>
-            <span class="exercise-link-label">${exerciseLinkLabel(exA)}</span>
+            ${renderExerciseLinkConnector(exA)}
             <div class="linked-sub-row">${linkedSubRowInputsHtml(exB, exiB, w, si)}</div>
           </div>
         </div>
@@ -2222,3 +2228,4 @@ const isFutureWeek = w > state.currentWeek;
     <div class="weeks">${weeksHtml}</div>
   </div>`;
 }
+
