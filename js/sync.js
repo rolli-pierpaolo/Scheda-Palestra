@@ -128,14 +128,22 @@ async function pullFromCloud(force){
   const check = validateBackup(payload);
   if(!check.valid) return;
   const localCollapsed = collapsedMap;
-  const localDayIdx = activeDayIdx;
-  const localExerciseIdx = activeExerciseIdx;
+  const localDay = state.days[activeDayIdx];
+  const localExercise = localDay?.esercizi?.[activeExerciseIdx];
+  const localDayId = localDay?.uiId;
+  const localExerciseId = localExercise?.uiId;
   applyBackup(payload);
   collapsedMap = localCollapsed;
   saveCollapsed();
-  if(state.days[localDayIdx]){
-    activeDayIdx = localDayIdx;
-    if(typeof localExerciseIdx === 'number' && state.days[activeDayIdx].esercizi[localExerciseIdx]) activeExerciseIdx = localExerciseIdx;
+  const restoredDayIdx = localDayId
+    ? state.days.findIndex(day => day.uiId === localDayId)
+    : -1;
+  if(restoredDayIdx >= 0){
+    activeDayIdx = restoredDayIdx;
+    const restoredExerciseIdx = localExerciseId
+      ? state.days[activeDayIdx].esercizi.findIndex(exercise => exercise.uiId === localExerciseId)
+      : -1;
+    if(restoredExerciseIdx >= 0) activeExerciseIdx = restoredExerciseIdx;
     saveActivePos();
     renderDayTabs();
     renderActive();
@@ -197,3 +205,4 @@ function hideSyncUpdateBanner(){
   if(el) el.classList.remove('show');
   syncConflictRemoteUpdatedAt = '';
 }
+
