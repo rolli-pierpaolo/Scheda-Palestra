@@ -24,21 +24,21 @@ try{
   loadAchievements();
   maybeAutoBackup();
   updateTitles();
-  renderDayTabs();
-  renderActive();
-  renderHistList();
-  checkAchievements();
   if('clearAppBadge' in navigator) navigator.clearAppBadge().catch(()=>{});
   if(typeof initSync === 'function') initSync();
 
-  renderHistBody();
   if(activeWorkoutTimer() || workoutInProgress && dayHasRealProgressThisWeek(state.days[activeDayIdx])){
+    renderDayTabs();
+    renderActive();
     showView('active');
     requestWakeLock();
   } else {
     if(workoutInProgress) clearWorkoutSession();
     showHome();
   }
+  try{ renderHistList(); }catch(err){ console.error('Errore caricamento cronologia', err); }
+  try{ checkAchievements(); }catch(err){ console.error('Errore aggiornamento obiettivi', err); }
+  try{ renderHistBody(); }catch(err){ console.error('Errore caricamento storico', err); }
 
   setTimeout(()=>{ maybeShowOnboarding(); }, 300);
 
