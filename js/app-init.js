@@ -44,6 +44,7 @@ try{
 
   setTimeout(()=>{ maybeShowInstallBanner(); }, 900);
   setTimeout(()=>{ if(typeof offerWeekStateRecovery === 'function') offerWeekStateRecovery(); }, 1400);
+  try{ sessionStorage.removeItem('scheda_wo18_self_heal_attempted_v1'); }catch(e){}
 }catch(err){
-  attemptSelfHealOrShowBanner();
+  attemptSelfHealOrShowBanner(err);
 }
