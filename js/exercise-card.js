@@ -124,7 +124,7 @@ function goToExerciseSlide(exi){
     const currentChip = document.querySelector('#dayExStrip .day-ex-chip.current');
     if(currentChip && typeof currentChip.scrollIntoView === 'function') currentChip.scrollIntoView({block:'nearest',inline:'center',behavior:prefersReducedMotion()?'instant':'smooth'});
   });
-  refreshCurrentSeriesFocus();
+  if(typeof refreshCurrentSeriesFocus==='function')refreshCurrentSeriesFocus();
   pulseCurrentExerciseChip();
 }
 function updateWorkoutTopbarTitle(){
@@ -1357,11 +1357,11 @@ function updateSet(exi, w, si, field, val, recordPeso, isDraft=false){
   while(ex.sets[w].length<=si) ex.sets[w].push({peso:'',rip:''});
   ex.sets[w][si][field]=val;
   if(field==='rip'&&String(val??'').trim())recordExerciseDate(ex,w);
+  if(field==='rip' && String(val||'').trim()!=='') markWorkoutStartedByRep();
+  saveState();
   refreshSeriesFinishUI(exi,w);
   const finishPartner=findLinkedPartner(exi);
   if(finishPartner)refreshSeriesFinishUI(finishPartner.exi,w);
-  if(field==='rip' && String(val||'').trim()!=='') markWorkoutStartedByRep();
-  saveState();
   if(isDraft) return;
   if(field==='peso' && recordPeso!==undefined && recordPeso!==null && !ex.sets[w][si].dropset){
     const p = parseFloat(String(val).replace(',','.'));
@@ -1673,12 +1673,12 @@ function updateMaxEntry(exi, w, index, field, val, isDraft=false){
   entry[field] = val;
   if(field==='peso')entry.pesoEdited=true;
   if(field==='rip'&&String(val??'').trim())recordExerciseDate(ex,w);
+  if(field==='rip' && String(val||'').trim()!=='') markWorkoutStartedByRep();
+  saveState();
+  if(!isDraft){carryMaxLayoutForward(ex,w);saveState();}
   refreshSeriesFinishUI(exi,w);
   const finishPartner=findLinkedPartner(exi);
   if(finishPartner)refreshSeriesFinishUI(finishPartner.exi,w);
-  if(!isDraft) carryMaxLayoutForward(ex,w);
-  if(field==='rip' && String(val||'').trim()!=='') markWorkoutStartedByRep();
-  saveState();
 }
 function toggleMax(exi, w){
   const ex = state.days[activeDayIdx].esercizi[exi];

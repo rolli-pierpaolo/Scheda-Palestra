@@ -159,6 +159,7 @@ function completeSeriesUI(exi,w,si,partnerExi,button){
     if(restPreferences.enabled)startWorkoutRest(exi,w);
   }
   refreshSeriesFinishUI(exi,w);
+  refreshCurrentSeriesFocus();
   const indexes=Number.isInteger(partnerExi)?[exi,partnerExi]:[exi];
   const lastSeries=Math.max(...indexes.map(index=>state.days[activeDayIdx].esercizi[index].sets?.[w]?.length||0))-1;
   if(newlyFinished&&si===lastSeries&&!(ex.weekDone&&ex.weekDone[w])){
@@ -170,6 +171,7 @@ function reopenSeriesUI(exi,w,si,partnerExi){
   saveFinishedSeriesUI();
   saveState();
   refreshSeriesFinishUI(exi,w);
+  refreshCurrentSeriesFocus();
 }
 function updateSeriesFinishButton(button,animate=false){
   const exi=Number(button.dataset.finishEx),w=Number(button.dataset.finishWeek),si=Number(button.dataset.finishSet);
@@ -219,30 +221,40 @@ function updateSeriesFinishButton(button,animate=false){
   }
   if(animate)ViridisMotion.resize(group,beforeHeight);
 }
-function refreshAllSeriesFinishUI(){document.querySelectorAll('[data-finish-ex]').forEach(button=>updateSeriesFinishButton(button));refreshCurrentSeriesFocus();}
-function refreshSeriesFinishUI(exi,w){
-  document.querySelectorAll(`[data-finish-ex="${exi}"][data-finish-week="${w}"]`).forEach(button=>updateSeriesFinishButton(button,true));
+function refreshAllSeriesFinishUI(){
+  document.querySelectorAll('[data-finish-ex]').forEach(button=>{
+    try{updateSeriesFinishButton(button);}catch(error){console.warn('Aggiornamento stato serie non riuscito',error);}
+  });
   refreshCurrentSeriesFocus();
 }
-function refreshCurrentSeriesFocus(){
-  const slide=document.querySelector('#viewActive .ex-carousel-slide.current');
-  if(!slide)return;
-  const week=slide.querySelector(`.week-block[data-week="${state.currentWeek||0}"]`);
-  if(!week)return;
-  const groups=[...week.querySelectorAll('.set-series-group,.linked-set-group')];
-  const active=groups.find(group=>group.querySelector('.series-finish')?.getAttribute('aria-pressed')!=='true')||null;
-  groups.forEach(group=>{
-    const isActive=group===active;
-    group.classList.toggle('is-current-set',isActive);
-    if(isActive)group.setAttribute('aria-current','step');else group.removeAttribute('aria-current');
-    let badge=group.querySelector(':scope > .series-active-indicator');
-    if(isActive&&!badge){
-      badge=document.createElement('span');
-      badge.className='series-active-indicator';
-      badge.textContent='SERIE IN CORSO';
-      group.prepend(badge);
-    }else if(!isActive)badge?.remove();
+function refreshSeriesFinishUI(exi,w){
+  document.querySelectorAll(`[data-finish-ex="${exi}"][data-finish-week="${w}"]`).forEach(button=>{
+    try{updateSeriesFinishButton(button,true);}catch(error){console.warn('Aggiornamento stato serie non riuscito',error);}
   });
+}
+function refreshCurrentSeriesFocus(){
+  try{
+    const slide=document.querySelector('#viewActive .ex-carousel-slide.current');
+    if(!slide)return;
+    const week=slide.querySelector(`.week-block[data-week="${Number(state.currentWeek)||0}"]`);
+    if(!week)return;
+    const groups=[...week.querySelectorAll('.set-series-group,.linked-set-group')];
+    const active=groups.find(group=>group.querySelector('.series-finish')?.getAttribute('aria-pressed')!=='true')||null;
+    groups.forEach(group=>{
+      const isActive=group===active;
+      group.classList.toggle('is-current-set',isActive);
+      if(isActive)group.setAttribute('aria-current','step');else group.removeAttribute('aria-current');
+      const badge=[...group.children].find(child=>child.classList?.contains('series-active-indicator'))||null;
+      if(isActive&&!badge){
+        const indicator=document.createElement('span');
+        indicator.className='series-active-indicator';
+        indicator.textContent='SERIE IN CORSO';
+        group.prepend(indicator);
+      }else if(!isActive)badge?.remove();
+    });
+  }catch(error){
+    console.warn('Aggiornamento evidenza serie non riuscito',error);
+  }
 }
 
 function workoutSaveStatus(){
