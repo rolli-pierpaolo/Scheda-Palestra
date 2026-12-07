@@ -694,7 +694,7 @@ function toggleCardEdit(exi,button){
 function renderCardEditButton(exi){
   const editing=editingExerciseIdx===exi;
   if(typeof isViewingShared==='function'&&isViewingShared())return '';
-  return `<button type="button" class="card-edit-button" aria-label="${editing?'Conferma modifica esercizio':'Opzioni esercizio'}" onclick="toggleCardEdit(${exi},this)">${editing?ICON_CHECK:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'}</button>`;
+  return `<button type="button" class="card-edit-button" aria-label="${editing?'Conferma modifica esercizio':'Azioni esercizio'}" onclick="toggleCardEdit(${exi},this)">${editing?ICON_CHECK:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'}</button>`;
 }
 function renderLinkedExerciseCardHero(exA, exiA, exB, exiB, accent){
   const week = state.currentWeek || 0;
@@ -810,7 +810,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
             <button type="button" class="stepper" aria-label="Aumenta peso serie ${si+1}" ${isReadOnlyWeek?'disabled':''} onclick="stepSet(${exi},${w},${si},2.5,this)">+</button>
         </div>
         ${renderLoadReminder(ex,exi,w,si,true)}
-        ${suggestedKg!==null ? `<button type="button" class="kg-fill-chip" ${isReadOnlyWeek?'disabled':''} title="Usa l'ultimo peso: ${suggestedKg} kg" onclick="fillSuggestedWeight(${exi},${w},${si},'${suggestedKg}',this,${recordAttr})">↺ ultimo: ${suggestedKg} kg</button>` : ''}
+        ${suggestedKg!==null ? `<button type="button" class="kg-fill-chip" ${isReadOnlyWeek?'disabled':''} title="Usa l'ultimo peso: ${escapeAttr(suggestedKg)} kg" onclick="fillSuggestedWeight(${exi},${w},${si},'${escapeJs(suggestedKg)}',this,${recordAttr})">↺ ultimo: ${escapeHtml(suggestedKg)} kg</button>` : ''}
         </div>
         <div class="rip-cell">
         <div class="rip-wrap">
@@ -1196,7 +1196,7 @@ function openExerciseContextMenu(exi, exName, weekIdx, partnerExi){
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openChart(${exi})"><span class="ex-context-action-icon">${ICON_CHART}</span><span>Storico e grafico progressione</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openPlateCalc(${exi})"><span class="ex-context-action-icon">${ICON_PLATE}</span><span>Calcola dischi bilanciere</span></button>
       <div class="ex-context-group-label">Altro</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();toggleExerciseEditMode(${exi})"><span class="ex-context-action-icon">${ICON_GEAR}</span><span>Modifica dettagli esercizio</span><span class="ex-context-action-chevron">›</span></button>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();toggleExerciseEditMode(${exi})"><span class="ex-context-action-icon">${ICON_GEAR}</span><span>Modifica esercizio</span><span class="ex-context-action-chevron">›</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();shareExercise(${exi})"><span class="ex-context-action-icon">${ICON_SHARE}</span><span class="ex-context-action-copy">Condividi esercizio</span></button>
       <div class="ex-context-danger-zone"><button class="ex-context-action ex-context-row-action danger" onclick="closeExerciseContextMenu();deleteExercise(${exi})"><span class="ex-context-action-icon">${ICON_TRASH}</span><span class="ex-context-action-copy">Elimina esercizio</span></button></div>
       </div>
@@ -1230,7 +1230,7 @@ function openDayManagementMenu(){
       <div class="ex-context-group-label">Organizza</div>
       ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()">${ICON_REORDER} Riordina esercizi</button>`:''}
       <div class="ex-context-group-label">Vista</div>
-      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()">${trainingFocusMode ? '↙' : '⛶'} ${trainingFocusMode ? 'Esci dalla modalità grande' : 'Espandi schermata allenamento'}</button>
+      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()">${trainingFocusMode ? '↙' : '⛶'} ${trainingFocusMode ? 'Esci dalla modalità allenamento grande' : 'Modalità allenamento grande'}</button>
       <div class="ex-context-group-label">Avanzamento · ${progress.done} di ${progress.total} esercizi completati</div>
       ${isClosed
         ? `<button class="ex-context-action day-finish-action" onclick="closeDayManagementMenu();openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK} Termina giornata</button>`
@@ -2022,7 +2022,7 @@ function linkedSubRowInputsHtml(ex, exi, w, si){
       <span class="kg-unit" aria-hidden="true">kg</span>
         <button class="stepper" onclick="stepSet(${exi},${w},${si},2.5,this)">+</button>
     </div>
-    ${suggestedKg!==null ? `<button type="button" class="kg-fill-chip" title="Usa l'ultimo peso: ${suggestedKg} kg" onclick="fillSuggestedWeight(${exi},${w},${si},'${suggestedKg}',this,${recordAttr})">↺ ultimo: ${suggestedKg} kg</button>` : ''}
+    ${suggestedKg!==null ? `<button type="button" class="kg-fill-chip" title="Usa l'ultimo peso: ${escapeAttr(suggestedKg)} kg" onclick="fillSuggestedWeight(${exi},${w},${si},'${escapeJs(suggestedKg)}',this,${recordAttr})">↺ ultimo: ${escapeHtml(suggestedKg)} kg</button>` : ''}
     </div>
     <div class="rip-cell">
     <span class="linked-field-label">RIPETIZIONI</span>

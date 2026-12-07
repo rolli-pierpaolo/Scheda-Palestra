@@ -128,8 +128,10 @@ async function pullFromCloud(force){
   const check = validateBackup(payload);
   if(!check.valid) return;
   const localCollapsed = collapsedMap;
-  const localDay = state.days[activeDayIdx];
-  const localExercise = localDay?.esercizi?.[activeExerciseIdx];
+  const localDayIdx = activeDayIdx;
+  const localExerciseIdx = activeExerciseIdx;
+  const localDay = state.days[localDayIdx];
+  const localExercise = localDay?.esercizi?.[localExerciseIdx];
   const localDayId = localDay?.uiId;
   const localExerciseId = localExercise?.uiId;
   applyBackup(payload);
@@ -138,12 +140,23 @@ async function pullFromCloud(force){
   const restoredDayIdx = localDayId
     ? state.days.findIndex(day => day.uiId === localDayId)
     : -1;
-  if(restoredDayIdx >= 0){
-    activeDayIdx = restoredDayIdx;
+  // Fallback quando i giorni non hanno uiId (o l'uiId non c'e' piu'):
+  // resta sullo stesso indice se il giorno li' e' ancora lo stesso per nome.
+  const fallbackDayIdx = restoredDayIdx < 0 && localDay && state.days[localDayIdx]
+    && state.days[localDayIdx].name === localDay.name ? localDayIdx : -1;
+  const dayIdxToRestore = restoredDayIdx >= 0 ? restoredDayIdx : fallbackDayIdx;
+  if(dayIdxToRestore >= 0){
+    activeDayIdx = dayIdxToRestore;
     const restoredExerciseIdx = localExerciseId
       ? state.days[activeDayIdx].esercizi.findIndex(exercise => exercise.uiId === localExerciseId)
       : -1;
-    if(restoredExerciseIdx >= 0) activeExerciseIdx = restoredExerciseIdx;
+    // Fallback esercizio: stesso indice se il nome coincide.
+    const fallbackExerciseIdx = restoredExerciseIdx < 0 && localExercise
+      && state.days[activeDayIdx].esercizi[localExerciseIdx]
+      && state.days[activeDayIdx].esercizi[localExerciseIdx].nome === localExercise.nome
+      ? localExerciseIdx : -1;
+    const exerciseIdxToRestore = restoredExerciseIdx >= 0 ? restoredExerciseIdx : fallbackExerciseIdx;
+    if(exerciseIdxToRestore >= 0) activeExerciseIdx = exerciseIdxToRestore;
     saveActivePos();
     renderDayTabs();
     renderActive();

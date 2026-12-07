@@ -364,3 +364,18 @@ body.on-home .viridis-liquid-page{opacity:1;}
 @media (prefers-reduced-motion:reduce){
   #viewHome,#viewActive,#viewHist,.card,.set-series-group,.week-block,.modal-overlay,.ex-context-sheet,.day-ex-chip,.ex-carousel-track{transition:none;}
 }
+
+/* === Fix difetti pre-esistenti trovati nel controllo completo 2026-12-07 ===
+   Solo layout, nessun cambio di comportamento. */
+/* Difetto 2: la prescrizione "8–10 reps" non deve mai spezzarsi a meta' parola
+   ne' finire sotto il pulsante ✓: va a capo solo sugli spazi e resta a destra. */
+.set-series-heading .series-finish.compact{flex:0 0 44px;}
+.set-series-prescription{padding-right:4px;}
+.set-series-prescription span{overflow-wrap:normal;word-break:keep-all;}
+/* Difetto 3: "Passa comunque →" nel modale di fine giornata resta su una riga. */
+.finish-buttons button{white-space:nowrap;min-width:0;padding-left:8px;padding-right:8px;}
+/* Difetto 4: nelle righe superset le etichette PESO/RIPETIZIONI devono partire
+   dalla stessa altezza: le celle si allineano in alto, non al centro (la colonna
+   ripetizioni e' piu' alta per il pulsante Confronta e centrandola la colonna
+   peso scendeva). */
+.linked-sub-row{align-items:flex-start;}

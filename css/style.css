@@ -319,7 +319,7 @@ main{padding:12px;}
 .link-type-manage{font-size:12px;font-weight:700;opacity:.8;text-decoration:underline;}
 .linked-set-group{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:5px 5px 4px;margin-bottom:5px;}
 .linked-set-wrap{display:flex;gap:6px;align-items:stretch;width:100%;}
-.linked-set-wrap .set-label{width:16px;flex:0 0 16px;display:flex;align-items:center;justify-content:center;}
+.linked-set-wrap .set-label{width:24px;flex:0 0 24px;display:flex;align-items:center;justify-content:center;}
 .linked-sub-rows{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
 .linked-sub-row{display:flex;gap:4px;align-items:center;width:100%;}
 .linked-sub-row .kg-wrap{flex:1;min-width:0;}
