@@ -322,8 +322,11 @@ body.a11y-reduce-motion #settingsModal .settings-menu-search input{scroll-behavi
 .stepper{flex:0 0 30px;width:30px;min-height:44px;font-size:19px;border-radius:12px;}
 .set-columns-labels{font-size:12px;}
 .set-columns-labels span{white-space:nowrap;}
-/* Fix kg: colonna peso piu larga, "kg" sempre visibile, numeri mai tagliati */
-.set-row{grid-template-columns:20px minmax(0,1.3fr) minmax(0,1fr);gap:6px;}
+/* Fix kg: colonna peso piu larga, "kg" sempre visibile, numeri mai tagliati.
+   ATTENZIONE: .set-row ha solo 2 figli (.kg-cell e .rip-cell), quindi 2 colonne,
+   non 3: la colonna 20px di prima schiacciava il peso e spingeva fuori le ripetizioni. */
+.set-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px;}
+body.training-focus .set-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px;}
 .kg-wrap{gap:3px;}
 .kg-wrap .set-input{flex:1 1 auto;min-width:0;padding-left:2px;padding-right:2px;}
 .kg-unit{flex:0 0 auto;align-self:center;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;}
