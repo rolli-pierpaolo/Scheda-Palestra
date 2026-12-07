@@ -112,6 +112,7 @@ function prepareSettingsFinder(modal){
     empty.hidden=!query||visible>0;
   };
   input.oninput=filter;
+  filter();
 }
 function closeSettingsModal(){
   document.getElementById('settingsModal').style.display = 'none';
