@@ -806,6 +806,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
           placeholder="0"
           value="${escapeAttr(s.peso ?? '')}"
           oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr});markSetVisualState(this)">
+          <span class="kg-unit" aria-hidden="true">kg</span>
             <button type="button" class="stepper" aria-label="Aumenta peso serie ${si+1}" ${isReadOnlyWeek?'disabled':''} onclick="stepSet(${exi},${w},${si},2.5,this)">+</button>
         </div>
         ${renderLoadReminder(ex,exi,w,si,true)}
@@ -2018,6 +2019,7 @@ function linkedSubRowInputsHtml(ex, exi, w, si){
     <div class="kg-wrap">
         <button class="stepper" onclick="stepSet(${exi},${w},${si},-2.5,this)">−</button>
       <input type="text" class="set-input" aria-label="Peso ${escapeAttr(ex.nome)} serie ${si+1}" placeholder="kg" value="${escapeAttr(s.peso ?? '')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr})">
+      <span class="kg-unit" aria-hidden="true">kg</span>
         <button class="stepper" onclick="stepSet(${exi},${w},${si},2.5,this)">+</button>
     </div>
     ${suggestedKg!==null ? `<button type="button" class="kg-fill-chip" title="Usa l'ultimo peso: ${suggestedKg} kg" onclick="fillSuggestedWeight(${exi},${w},${si},'${suggestedKg}',this,${recordAttr})">↺ ultimo: ${suggestedKg} kg</button>` : ''}

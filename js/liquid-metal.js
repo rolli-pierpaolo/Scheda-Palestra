@@ -96,7 +96,7 @@
       gl.uniform1f(u.time,elapsed);gl.uniform1f(u.aspect,width/height);
       gl.uniform3f(u.tint,palette.r,palette.g,palette.b);
       gl.uniform1f(u.lightMode,body.classList.contains('theme-light')?1:0);
-      gl.uniform1f(u.strength,!item.page?1.05:body.classList.contains('on-workout')?.85:.55);
+      gl.uniform1f(u.strength,!item.page?1.05:body.classList.contains('on-workout')?.30:.55);
       gl.drawArrays(gl.TRIANGLES,0,3);
       const readyClass=item.page?'liquid-page-ready':'liquid-keyboard-ready';
       if(!item.host.classList.contains(readyClass)) item.host.classList.add(readyClass);

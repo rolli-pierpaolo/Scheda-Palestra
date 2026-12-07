@@ -312,3 +312,52 @@ body.a11y-large-text #settingsModal .settings-menu-search input{font-size:16px;}
 body.a11y-high-contrast #settingsModal .settings-menu-search input{border-color:var(--text);}
 body.a11y-reduce-motion #settingsModal .settings-menu-search input{scroll-behavior:auto;}
 @media(prefers-reduced-motion:reduce){#settingsModal .settings-menu-search input{scroll-behavior:auto;}}
+
+/* === Restyling Viridis approvato 2026-12-07 (P2-P8 + fluidita + fix kg) ===
+   Solo estetica/transizioni. Nessuna funzionalita rimossa o aggiunta.
+   P1 (timer manuale) e P9 (feedback) ESCLUSI per scelta dell'utente. */
+
+/* P2: peso e ripetizioni grandi, stepper grandi */
+.set-input{font-size:20px;font-variant-numeric:tabular-nums;min-height:48px;line-height:1.2;}
+.stepper{flex:0 0 30px;width:30px;min-height:44px;font-size:19px;border-radius:12px;}
+.set-columns-labels{font-size:12px;}
+.set-columns-labels span{white-space:nowrap;}
+/* Fix kg: colonna peso piu larga, "kg" sempre visibile, numeri mai tagliati */
+.set-row{grid-template-columns:20px minmax(0,1.3fr) minmax(0,1fr);gap:6px;}
+.kg-wrap{gap:3px;}
+.kg-wrap .set-input{flex:1 1 auto;min-width:0;padding-left:2px;padding-right:2px;}
+.kg-unit{flex:0 0 auto;align-self:center;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;}
+.linked-sub-row .kg-wrap .set-input{min-width:0;}
+/* P3: settimana + matita sempre visibili */
+.card-heading-actions .card-week-pill{font-size:12px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);}
+.card-heading-actions .card-edit-button{width:44px;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);}
+/* P4: verde solo per l'azione principale / completato / attivo.
+   Restano verdi: pulsante suggerito Home, "Completa serie", tab attivo,
+   giorno attivo, serie completata, record. Il resto diventa neutro. */
+.card{border:1px solid var(--line);background:var(--panel2);box-shadow:0 8px 24px rgba(0,0,0,.28);}
+.ex-sticky-header{border:1px solid var(--line);color:var(--text);}
+.week-block.current-week-block{border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.28);}
+.progression-hint{color:var(--muted);background:var(--panel2);border:1px solid var(--line);}
+.kg-fill-chip{border-color:var(--line);color:var(--muted);}
+.rep-compare-btn:not(:disabled){color:var(--muted);}
+.ex-edit-mode-btn{border-color:var(--line);color:var(--muted);}
+.week-actions-btn{border-color:var(--line);color:var(--muted);}
+.max-toggle{border-color:var(--line);color:var(--muted);}
+.day-management-btn{border-color:var(--line);color:var(--muted);}
+.link-type-divider::before{background:var(--line);}
+/* P5: tre raggi fissi (20 card / 12 controlli-righe / 50% circolari) e un'unica ombra */
+.card,.home-suggested-btn,.bottom-nav{border-radius:20px;}
+.card,.week-block,.modal-overlay .modal,.ex-context-sheet{box-shadow:0 8px 24px rgba(0,0,0,.28);}
+/* P7: topbar in vetro come la bottom nav */
+.topbar{background:rgba(13,13,13,.72)!important;border-bottom:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);}
+body.theme-light .topbar{border-bottom:1px solid rgba(38,53,39,.15)!important;}
+/* P8: liquid-metal attenuato in allenamento, pieno in Home */
+body.on-workout .viridis-liquid-page{opacity:.4;}
+body.on-home .viridis-liquid-page{opacity:1;}
+/* Fluidita: transizioni uniformi su viste, card, modali e serie (rispetta reduced-motion) */
+#viewHome,#viewActive,#viewHist{transition:opacity .28s var(--ease-premium),transform .28s var(--ease-premium);}
+.card,.set-series-group,.week-block,.modal-overlay,.ex-context-sheet,.day-ex-chip{transition:transform .28s var(--ease-premium),opacity .28s ease,box-shadow .28s ease,border-color .2s ease,background-color .2s ease;}
+.ex-carousel-track{transition:transform .32s var(--ease-premium);}
+@media (prefers-reduced-motion:reduce){
+  #viewHome,#viewActive,#viewHist,.card,.set-series-group,.week-block,.modal-overlay,.ex-context-sheet,.day-ex-chip,.ex-carousel-track{transition:none;}
+}
