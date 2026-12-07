@@ -20,8 +20,8 @@
       vec3 graphite=vec3(.035,.047,.052)+vec3(.08,.095,.10)*band;
       vec3 metal=graphite + tint*(.07+.28*glow)+vec3(.62,.68,.70)*silver*.55;
       float vignette=1.-.23*length(uv-.5);
-      vec3 pearl=vec3(.86,.88,.87) - vec3(.15,.14,.13)*band + vec3(.12)*silver;
-      pearl=mix(pearl,tint,.08+.04*glow);
+      vec3 pearl=vec3(.89,.91,.89) - vec3(.24,.23,.22)*band + vec3(.16)*silver;
+      pearl=mix(pearl,tint,.18+.12*glow);
       gl_FragColor=vec4(mix(metal*strength*vignette,pearl,lightMode),1.);
     }`;
   let started=false;
