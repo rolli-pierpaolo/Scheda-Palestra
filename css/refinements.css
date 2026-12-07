@@ -232,3 +232,58 @@ body.theme-light.a11y-high-contrast .viridis-liquid-page{filter:none;}
 body.theme-light.a11y-high-contrast.on-home .topbar h1{background:none;-webkit-text-fill-color:currentColor;animation:none;}
 @media(prefers-reduced-motion:reduce){body.theme-light.on-home .topbar h1,body.theme-light.on-workout .topbar h1{animation:none;background-position:42% 50%;}}
 body.theme-light.a11y-reduce-motion .viridis-liquid-page{opacity:0!important;}
+
+
+body.theme-light #viewActive .week-block,
+body.theme-light #viewActive .week-body,
+body.theme-light #viewActive .week-section,
+body.theme-light #viewActive .week-group-content{
+  color:#20291F!important;
+  background:#F3F6F0!important;
+}
+body.theme-light #viewActive .week-block.completed-week-block,
+body.theme-light #viewActive .week-block.future-week-block{
+  background:#E8EDE5!important;
+  border-color:#BBC7B8!important;
+}
+body.theme-light #viewActive .week-block.completed-week-block>.week-toggle,
+body.theme-light #viewActive .week-block.future-week-block>.week-toggle,
+body.theme-light #viewActive .week-group-toggle{
+  background:#E0E8DC!important;
+  color:#263524!important;
+  border-color:#B8C6B4!important;
+  opacity:1!important;
+  filter:none!important;
+}
+body.theme-light #viewActive .week-toggle-schema,
+body.theme-light #viewActive .week-quick-summary,
+body.theme-light #viewActive .week-quick-summary b,
+body.theme-light #viewActive .week-quick-summary i,
+body.theme-light #viewActive .week-section-label,
+body.theme-light #viewActive .week-section-label b,
+body.theme-light #viewActive .week-group-copy,
+body.theme-light #viewActive .week-group-copy b,
+body.theme-light #viewActive .week-group-copy small{
+  color:#465343!important;
+  opacity:1!important;
+}
+body.theme-light #viewActive .week-block.completed-week-block .week-toggle.done,
+body.theme-light #viewActive .week-block.future-week-block .week-toggle.done{color:#31462A!important;}
+body.theme-light #viewActive .week-block .week-plan-schema,
+body.theme-light #viewActive .week-block .week-plan-recovery,
+body.theme-light #viewActive .week-block .week-note,
+body.theme-light #viewActive .week-block .week-config,
+body.theme-light #viewActive .week-block .meta-label{color:#394637!important;}
+body.theme-light .body-base{fill:#89938B;}
+body.theme-light .body-region{fill:rgba(48,65,48,.25);}
+body.theme-light .body-detail{stroke:rgba(31,43,32,.52);stroke-width:1;}
+body.theme-light .home-muscle-count-item,
+body.theme-light .home-muscle-figure-caption,
+body.theme-light .home-muscle-map-label,
+body.theme-light .home-muscle-extras,
+body.theme-light .home-section-note,
+body.theme-light .home-muscle-note{color:#465343;}
+body.theme-light .home-quick-stat{color:#465343;}
+body.theme-light .home-stat-copy,
+body.theme-light .home-stat-copy small{color:#465343;}
+body.theme-light .viridis-toast.is-error{background:#63352F;color:#fff;border:1px solid rgba(255,255,255,.28);}
