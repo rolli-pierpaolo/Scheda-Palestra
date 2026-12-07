@@ -940,7 +940,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
       </div>
 
       <div class="set-btns-secondary">
-        <button class="week-actions-btn" ${isReadOnlyWeek?'disabled':''} onclick="openExerciseContextMenu(${exi}, '${escapeJs(ex.nome||'')}', ${w})" aria-label="Azioni esercizio">${ICON_MORE}<span>Opzioni serie</span></button>
+        <button class="week-actions-btn" ${isReadOnlyWeek?'disabled':''} onclick="openExerciseContextMenu(${exi}, '${escapeJs(ex.nome||'')}', ${w})" aria-label="Opzioni esercizio">${ICON_MORE}<span>Opzioni esercizio</span></button>
       </div>
 
 
@@ -1175,7 +1175,7 @@ function openExerciseContextMenu(exi, exName, weekIdx, partnerExi){
     </div>` : '';
   const setActions = hasWeekContext ? `<div class="ex-context-action-pair ex-context-series-actions" aria-label="Serie esercizio">
       <button class="ex-context-quick-action paired-action" onclick="closeExerciseContextMenu();addSet(${exi},${weekIdx})${typeof partnerExi==='number'?`;addSet(${partnerExi},${weekIdx})`:''}"><span class="ex-context-quick-symbol">＋</span><span>Aggiungi serie</span></button>
-      <button class="ex-context-quick-action paired-action danger" onclick="closeExerciseContextMenu();removeSet(${exi},${weekIdx})${typeof partnerExi==='number'?`.then(()=>removeSet(${partnerExi},${weekIdx}))`:''}"><span class="ex-context-quick-symbol">−</span><span>Rimuovi ultima serie</span></button>
+      <button class="ex-context-quick-action paired-action neutral" onclick="closeExerciseContextMenu();removeSet(${exi},${weekIdx})${typeof partnerExi==='number'?`.then(()=>removeSet(${partnerExi},${weekIdx}))`:''}"><span class="ex-context-quick-symbol">−</span><span>Rimuovi ultima serie</span></button>
     </div>` : '';
   const el = document.createElement('div');
   el.id = 'exContextMenu';
@@ -1189,14 +1189,14 @@ function openExerciseContextMenu(exi, exName, weekIdx, partnerExi){
       ${hasWeekContext ? `<div class="ex-context-group-label">Serie</div>` : ''}
       ${setActions}
       ${hasWeekContext?'<div class="ex-context-group-label">Serie Max</div>':''}${maxActions}
-      <div class="ex-context-group-label">Collegamento</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openLinkPicker(${exi})"><span class="ex-context-action-icon">${ICON_LINK}</span><span class="ex-context-action-copy">${exercise?.linkGroupId?'Modifica o scollega unione':'Collega esercizio'}</span><span aria-hidden="true">›</span></button>
+      <div class="ex-context-group-label">Esercizi collegati</div>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openLinkPicker(${exi})"><span class="ex-context-action-icon">${ICON_LINK}</span><span class="ex-context-action-copy">${exercise?.linkGroupId?'Gestisci collegamento':'Collega esercizio'}</span><span aria-hidden="true">›</span></button>
       <div class="ex-context-group-label">Strumenti</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openChart(${exi})"><span class="ex-context-action-icon">${ICON_CHART}</span><span>Grafico progressione</span></button>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openChart(${exi})"><span class="ex-context-action-icon">${ICON_CHART}</span><span>Storico e grafico progressione</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openPlateCalc(${exi})"><span class="ex-context-action-icon">${ICON_PLATE}</span><span>Calcola dischi bilanciere</span></button>
       <div class="ex-context-group-label">Altro</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();toggleExerciseEditMode(${exi})"><span class="ex-context-action-icon">${ICON_GEAR}</span><span>Modifica esercizio</span><span class="ex-context-action-chevron">›</span></button>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();shareExercise(${exi})"><span class="ex-context-action-icon">${ICON_SHARE}</span><span class="ex-context-action-copy">Condividi</span></button>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();toggleExerciseEditMode(${exi})"><span class="ex-context-action-icon">${ICON_GEAR}</span><span>Modifica dettagli esercizio</span><span class="ex-context-action-chevron">›</span></button>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();shareExercise(${exi})"><span class="ex-context-action-icon">${ICON_SHARE}</span><span class="ex-context-action-copy">Condividi esercizio</span></button>
       <div class="ex-context-danger-zone"><button class="ex-context-action ex-context-row-action danger" onclick="closeExerciseContextMenu();deleteExercise(${exi})"><span class="ex-context-action-icon">${ICON_TRASH}</span><span class="ex-context-action-copy">Elimina esercizio</span></button></div>
       </div>
     </div>
@@ -1227,10 +1227,10 @@ function openDayManagementMenu(){
       <div class="ex-sheet-header"><div class="ex-context-title" id="dayManagementTitle">${escapeHtml(day.name||'Giornata')}</div><button class="ex-sheet-close" type="button" onclick="closeDayManagementMenu()" aria-label="Chiudi opzioni giornata">${ICON_CLOSE}</button></div>
       <div class="ex-sheet-content">
       <div class="ex-context-group-label">Organizza</div>
-      ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()">${ICON_REORDER} Modifica ordine</button>`:''}
+      ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()">${ICON_REORDER} Riordina esercizi</button>`:''}
       <div class="ex-context-group-label">Vista</div>
-      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()">${trainingFocusMode ? '↙' : '⛶'} ${trainingFocusMode ? 'Torna alla vista normale' : 'Modalità allenamento grande'}</button>
-      <div class="ex-context-group-label">Questa giornata · ${progress.done}/${progress.total} esercizi chiusi</div>
+      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()">${trainingFocusMode ? '↙' : '⛶'} ${trainingFocusMode ? 'Esci dalla modalità grande' : 'Espandi schermata allenamento'}</button>
+      <div class="ex-context-group-label">Avanzamento · ${progress.done} di ${progress.total} esercizi completati</div>
       ${isClosed
         ? `<button class="ex-context-action day-finish-action" onclick="closeDayManagementMenu();openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK} Termina giornata</button>`
         : `<button class="ex-context-action day-skip-action" onclick="closeDayManagementMenu();skipRemainingExercisesForDay()">${ICON_WARNING} Salta gli esercizi rimanenti</button>`}
@@ -2168,7 +2168,7 @@ const isFutureWeek = w > state.currentWeek;
     </div>
 
     <div class="set-btns-secondary">
-      <button class="week-actions-btn" onclick="openExerciseContextMenu(${exiA}, '${escapeJs(exA.nome||'')}', ${w}, ${exiB})" aria-label="Azioni esercizio">${ICON_MORE}<span>Opzioni serie</span></button>
+      <button class="week-actions-btn" onclick="openExerciseContextMenu(${exiA}, '${escapeJs(exA.nome||'')}', ${w}, ${exiB})" aria-label="Opzioni esercizio">${ICON_MORE}<span>Opzioni esercizio</span></button>
     </div>
 
     <div class="set-btns">
