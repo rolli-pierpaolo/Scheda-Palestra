@@ -1,10 +1,24 @@
 
 const SELF_HEAL_KEY = 'scheda_wo18_self_heal_attempted_v1';
 
+let runtimeErrorNoticeVisible = false;
+
+function showRuntimeErrorNotice(){
+  if(runtimeErrorNoticeVisible || !document.body) return;
+  runtimeErrorNoticeVisible = true;
+  const el = document.createElement('div');
+  el.className = 'viridis-toast is-error';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.textContent = 'Si è verificato un problema temporaneo. Puoi continuare a usare l’app.';
+  document.body.appendChild(el);
+  setTimeout(()=>{el.remove();runtimeErrorNoticeVisible=false;},5000);
+}
+
 function showStartupRecovery(err){
   if(err) console.error('Errore durante l’avvio di VIRIDIS', err);
   const home = document.getElementById('viewHome');
-  if(!home) return showReloadBanner('VIRIDIS non riesce a caricare la schermata');
+  if(!home) return showRuntimeErrorNotice();
   const escape = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const days = Array.isArray(state?.days) ? state.days : [];
   const dayButtons = days.map((day,index) => `<button class="add-ex small2" type="button" onclick="selectDay(${index});showView('active')">Apri ${escape(day?.name || `Giorno ${index+1}`)}</button>`).join('');
@@ -23,21 +37,13 @@ function showStartupRecovery(err){
   if(typeof setWorkoutTopbarMode==='function')setWorkoutTopbarMode(false);
 }
 
-function showReloadBanner(msg){
-  if(document.getElementById('errBoundaryBanner')) return;
-  const el = document.createElement('div');
-  el.id = 'errBoundaryBanner';
-  el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));background:#B23D30;color:#fff;padding:12px 16px;border-radius:10px;font:700 13px -apple-system,BlinkMacSystemFont,sans-serif;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,.5);text-align:center;cursor:pointer;';
-  el.textContent = (msg || "Qualcosa e' andato storto") + ' — tocca per ricaricare';
-  el.onclick = () => window.location.reload();
-  if(document.body) document.body.appendChild(el);
-}
-
-window.addEventListener('error', function(){
-  showReloadBanner("Qualcosa e' andato storto");
+window.addEventListener('error', function(event){
+  console.error('Errore VIRIDIS', event.error || event.message);
+  showRuntimeErrorNotice();
 });
-window.addEventListener('unhandledrejection', function(){
-  showReloadBanner("Qualcosa e' andato storto");
+window.addEventListener('unhandledrejection', function(event){
+  console.error('Operazione VIRIDIS non completata', event.reason);
+  showRuntimeErrorNotice();
 });
 
 async function attemptSelfHealOrShowBanner(err){
@@ -61,3 +67,4 @@ async function attemptSelfHealOrShowBanner(err){
   }catch(e){}
   window.location.reload();
 }
+
