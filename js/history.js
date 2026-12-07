@@ -71,7 +71,47 @@ function openSettingsModal(){
   if(typeof renderSharingSection === 'function') renderSharingSection();
   if(typeof renderPushStatus === 'function') renderPushStatus();
   if(typeof renderAutoBackupStatus === 'function') renderAutoBackupStatus();
-  document.getElementById('settingsModal').style.display = 'flex';
+  const modal = document.getElementById('settingsModal');
+  prepareSettingsFinder(modal);
+  modal.style.display = 'flex';
+}
+function prepareSettingsFinder(modal){
+  const body = modal?.querySelector('.modal-body');
+  if(!body) return;
+  let finder = body.querySelector('.settings-menu-search');
+  if(!finder){
+    finder = document.createElement('label');
+    finder.className = 'settings-menu-search';
+    finder.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input type="search" autocomplete="off" placeholder="Cerca: tema, backup, testo…" aria-label="Cerca nelle impostazioni">';
+    const version = body.querySelector('.settings-version');
+    if(version) version.insertAdjacentElement('afterend',finder);
+    else body.prepend(finder);
+  }
+  let empty = body.querySelector('.settings-search-empty');
+  if(!empty){
+    empty=document.createElement('p');
+    empty.className='settings-search-empty';
+    empty.textContent='Nessuna impostazione corrisponde alla ricerca.';
+    empty.hidden=true;
+    finder.insertAdjacentElement('afterend',empty);
+  }
+  const input=finder.querySelector('input');
+  input.value='';
+  const filter=()=>{
+    const query=input.value.trim().toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    let visible=0;
+    body.querySelectorAll(':scope > .hist-section-label').forEach(section=>{
+      const panel=section.nextElementSibling?.classList.contains('hist-panel')?section.nextElementSibling:null;
+      const text=(section.textContent+' '+(panel?.textContent||'')).toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const show=!query||text.includes(query);
+      section.hidden=!show;
+      if(panel) panel.hidden=!show;
+      if(show) visible++;
+    });
+    body.querySelectorAll(':scope > .footer-note').forEach(note=>note.hidden=!!query);
+    empty.hidden=!query||visible>0;
+  };
+  input.oninput=filter;
 }
 function closeSettingsModal(){
   document.getElementById('settingsModal').style.display = 'none';
