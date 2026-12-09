@@ -244,6 +244,16 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
     ease:"power3.out",
     overwrite:true
   });
+  // Salvagente: se il ticker GSAP resta fermo dopo un blocco/sblocco del
+  // telefono, la card resterebbe invisibile (opacità 0). Il timeout non
+  // dipende da requestAnimationFrame, quindi scatta anche col ticker fermo.
+  setTimeout(function(){
+    if(currentCard.isConnected && (getComputedStyle(currentCard).opacity === '0' || (typeof gsap.isTweening === 'function' && gsap.isTweening(currentCard)))){
+      gsap.killTweensOf(currentCard);
+      currentCard.style.opacity = '';
+      currentCard.style.transform = '';
+    }
+  }, 700);
 }
 function applyPendingWeekVisual(){
   const effect = pendingWeekVisual;

@@ -74,7 +74,11 @@
       }catch(error){
         if(gl && item.program) gl.deleteProgram(item.program);
         if(gl && item.buffer) gl.deleteBuffer(item.buffer);
-        item.program=null;item.buffer=null;item.failed=true;
+        item.program=null;item.buffer=null;
+        // Se getContext ha restituito null il contesto non e ancora tornato
+        // disponibile (dopo un blocco/sblocco): non segnarlo come fallito per
+        // sempre, altrimenti lo sfondo non verrebbe mai piu ridisegnato.
+        item.failed=!!gl;
         return false;
       }
     }
@@ -134,10 +138,20 @@
     if(typeof ResizeObserver!=='undefined'){
       const sizes=new ResizeObserver(resizeSurfaces);surfaces.forEach(item=>sizes.observe(item.canvas));
     }
+    function recoverSurfaces(){
+      // Su iOS l'evento webglcontextrestored puo non scattare dopo un
+      // blocco/sblocco: se il contesto e tornato disponibile, ripristinalo qui.
+      surfaces.forEach(function(item){
+        if(!item.lost) return;
+        let gl=null;
+        try{ gl=item.canvas.getContext('webgl'); }catch(e){}
+        if(gl){ item.lost=false;item.gl=null;item.program=null;item.buffer=null;item.failed=false; }
+      });
+    }
     window.addEventListener('resize',resizeSurfaces);
-    document.addEventListener('visibilitychange',sync);
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) recoverSurfaces(); sync(); });
     window.addEventListener('pagehide',()=>{suspended=true;sync();});
-    window.addEventListener('pageshow',()=>{suspended=false;sync();});
+    window.addEventListener('pageshow',()=>{suspended=false;recoverSurfaces();sync();});
     if(motion.addEventListener)motion.addEventListener('change',sync);
     else if(motion.addListener)motion.addListener(sync);
     sync();

@@ -51,6 +51,14 @@ function showView(v){
 
   const applyViewSwitch = () => {
     if(sequence!==viewSwitchSequence)return;
+    // Dopo un reload con allenamento in corso la Home nasce vuota (index.html):
+    // se la vista di destinazione è vuota, ridisegnala prima di mostrarla,
+    // altrimenti l'utente vedrebbe solo lo sfondo nero.
+    if(v === 'home' && typeof renderHome === 'function' && !document.getElementById('viewHome').innerHTML.trim()) renderHome();
+    if(v === 'active' && typeof renderActive === 'function' && !document.getElementById('viewActive').innerHTML.trim()){
+      if(typeof renderDayTabs === 'function') renderDayTabs();
+      renderActive();
+    }
     if(v!=='active' && typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
     if(v!=='active'){
       discardReorderIfPending();
@@ -107,6 +115,18 @@ function showView(v){
         shownEl.style.opacity = '';
         gsap.killTweensOf(shownEl);
         gsap.from(shownEl, {opacity:0, y:10, duration:.28, ease:"power2.out"});
+        // Salvagente: se il ticker GSAP resta fermo dopo un blocco/sblocco del
+        // telefono, la vista resterebbe a opacità 0 = schermata nera. Il timeout
+        // non dipende da requestAnimationFrame, quindi scatta anche col ticker fermo.
+        // A 700 ms il fade da 280 ms deve essere finito: se il tween è ancora
+        // attivo (o l'opacità è ancora 0), è bloccato e va sbloccato.
+        setTimeout(function(){
+          if(shownEl.style.display !== 'none' && (getComputedStyle(shownEl).opacity === '0' || (typeof gsap.isTweening === 'function' && gsap.isTweening(shownEl)))){
+            gsap.killTweensOf(shownEl);
+            shownEl.style.opacity = '';
+            shownEl.style.transform = '';
+          }
+        }, 700);
       }
     }
     if(v==='active'){
@@ -172,12 +192,37 @@ function updateThemeColor(){
 }
 
 
-document.addEventListener('visibilitychange', () => {
-  if(
-    document.visibilityState === 'visible' &&
-    document.getElementById('viewActive').style.display !== 'none'
-  ){
+// Dopo blocco/sblocco del telefono o ritorno in primo piano, iOS può lasciare
+// il ticker GSAP fermo e una vista a opacità 0 (schermata nera), oppure la vista
+// visibile vuota dopo un reload. Ripristina lo stato senza ricaricare la pagina.
+function resumeAfterBackground(){
+  if(typeof gsap !== 'undefined' && gsap.ticker && typeof gsap.ticker.wake === 'function'){
+    try{ gsap.ticker.wake(); }catch(e){}
+  }
+  ['viewActive','viewHist','viewHome'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(!el || el.style.display === 'none') return;
+    // Sblocca la vista incondizionatamente: un fade interrotto a metà lascerebbe
+    // comunque un'opacità inline sbagliata; al massimo si salta il fade-in.
+    if(typeof gsap !== 'undefined'){ try{ gsap.killTweensOf(el); }catch(e){} }
+    el.style.opacity = '';
+    el.style.transform = '';
+  });
+  const homeEl = document.getElementById('viewHome');
+  if(homeEl && homeEl.style.display !== 'none' && !homeEl.innerHTML.trim() && typeof renderHome === 'function') renderHome();
+  const activeEl = document.getElementById('viewActive');
+  if(activeEl && activeEl.style.display !== 'none'){
+    if(!activeEl.innerHTML.trim() && typeof renderActive === 'function'){
+      if(typeof renderDayTabs === 'function') renderDayTabs();
+      renderActive();
+    }
     requestWakeLock();
+  }
+}
+window.addEventListener('pageshow', resumeAfterBackground);
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){
+    resumeAfterBackground();
   }
 });
 
