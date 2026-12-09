@@ -1998,6 +1998,47 @@ test('sheet esercizio ripristina focus e scorrimento con X, Escape e swipe',()=>
   }
 });
 
+test('tap rapido sul campo rip dopo un tasto della tastiera rapida non viene inghiottito', () => {
+  const window = loadApp();
+  // Simula iPhone: tastiera touch.
+  window.matchMedia = (q) => ({ matches: String(q).includes('pointer:coarse'), media: q, addEventListener(){}, removeEventListener(){} });
+  window.__bridge.state = {
+    weeksPerBlock: 4, currentWeek: 0,
+    days: [{ name: 'PUSH DAY', esercizi: [{
+      nome: 'Alzate laterali', recupero: ['60s','60s','60s','60s'], schema: ['','','',''],
+      weekDone: [false,false,false,false], weekSkipped: [false,false,false,false],
+      sets: [[{ peso: '9', rip: '' }], [], [], []],
+    }] }],
+  };
+  window.__bridge.activeDayIdx = 0;
+  window.__bridge.activeExerciseIdx = 0;
+  window.__bridge.collapsedMap = {};
+  window.renderActive();
+  window.document.getElementById('viewActive').style.display = '';
+  const doc = window.document;
+  const tap = (el) => {
+    const ev = (type) => new window.Event(type, { bubbles: true, cancelable: true });
+    el.dispatchEvent(ev('pointerdown'));
+    el.dispatchEvent(ev('touchstart'));
+    el.dispatchEvent(ev('mousedown'));
+    el.dispatchEvent(ev('mouseup'));
+    el.dispatchEvent(ev('click'));
+  };
+  const peso = doc.querySelector('.kg-cell input.set-input');
+  const rip = doc.querySelector('.rip-cell input.set-input');
+  const bar = doc.getElementById('quickNumberBar');
+  tap(peso);
+  assert.strictEqual(doc.activeElement, peso, 'il tap sul peso deve mettere il focus sul peso');
+  assert.strictEqual(bar.hidden, false, 'la tastiera rapida deve aprirsi sul peso');
+  // Tasto della tastiera rapida: da qui parte la soppressione click di 600 ms.
+  doc.querySelector('#quickNumberBar [data-quick-key="1"]')
+    .dispatchEvent(new window.Event('pointerdown', { bubbles: true, cancelable: true }));
+  // Subito dopo (entro 600 ms) l'utente tocca il campo rip della stessa serie.
+  tap(rip);
+  assert.strictEqual(doc.activeElement, rip, 'BUG: il tap sul campo rip entro 600 ms da un tasto della tastiera veniva inghiottito (focus fermo sul peso, tastiera da riaprire)');
+  assert.strictEqual(bar.hidden, false, 'la tastiera rapida deve restare aperta sul campo rip');
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for(const t of tests){

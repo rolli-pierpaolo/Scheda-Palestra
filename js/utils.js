@@ -411,7 +411,13 @@ document.addEventListener('mousedown', event=>{
   if(usesTouchKeyboard() && isQuickNumberTarget(event.target)) event.preventDefault();
 }, true);
 document.addEventListener('click', event=>{
-  if(Date.now() < suppressQuickKeyboardClickUntil || (event.target && event.target.closest && event.target.closest('#quickNumberBar'))){
+  // La soppressione di 600 ms dopo un tasto della tastiera rapida serve a non far
+  // trapelare il click sintetico verso ciò che sta sotto la barra, ma NON deve
+  // inghiottire il tap su un altro campo numero: in palestra si digita una cifra
+  // e subito dopo si tocca il campo successivo, e quel tap veniva perso (tastiera
+  // ferma sul campo vecchio, da ritoccare). I tap sui campi numero passano sempre.
+  const clickOnNumberField = isQuickNumberTarget(event.target);
+  if(!clickOnNumberField && (Date.now() < suppressQuickKeyboardClickUntil || (event.target && event.target.closest && event.target.closest('#quickNumberBar')))){
     event.preventDefault();
     event.stopImmediatePropagation();
     return;
