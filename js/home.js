@@ -1,9 +1,18 @@
 function showHome(){
-  const activeDay = state.days[activeDayIdx];
-  if(!activeWorkoutTimer() && workoutInProgress && (!activeDay || !dayHasRealProgressThisWeek(activeDay) || allExercisesClosed(activeDay))){
-    clearWorkoutSession();
+  try{
+    const activeDay = state.days[activeDayIdx];
+    if(!activeWorkoutTimer() && workoutInProgress && (!activeDay || !dayHasRealProgressThisWeek(activeDay) || allExercisesClosed(activeDay))){
+      clearWorkoutSession();
+    }
+    renderHome();
+  }catch(err){
+    console.error('Errore Home VIRIDIS', err);
+    const home = document.getElementById('viewHome');
+    if(home && !home.innerHTML.trim()){
+      home.innerHTML = '<div class="empty-day"><div class="empty-day-title">Home non caricata</div><div class="empty-day-sub">I salvataggi restano intatti. Puoi comunque aprire un allenamento o i Progressi dalla barra in basso.</div></div>';
+    }
+    if(typeof showRuntimeErrorNotice === 'function') showRuntimeErrorNotice();
   }
-  renderHome();
   showView('home');
 }
 function startDayFromHome(dayIdx){
@@ -377,6 +386,9 @@ function renderMuscleMap(accent){
     <div class="home-muscle-note">${maxCount ? 'Negli esercizi completati' : 'Completa un esercizio per vedere le serie'}</div>
   </div>`;
 }
+function safeMuscleMap(accent){
+  try{ return renderMuscleMap(accent); }catch(err){ console.error('Mappa muscoli VIRIDIS', err); return ''; }
+}
 function renderHome(){
 
   const el = document.getElementById('viewHome');
@@ -426,7 +438,7 @@ const total = weekly.total;
 <span class="home-suggested-label">${resumeSuggested?'ALLENAMENTO IN CORSO':'ALLENAMENTO DA INIZIARE'}</span>
 <span class="home-suggested-name accent-shine">${escapeHtml(suggestedDay.name)}</span><span class="home-suggested-action">${resumeSuggested?'Riprendi':'Inizia'} <span aria-hidden="true">→</span></span></button>
     ${motivationSplit ? `<div class="home-motivation" style="--accent:${dayAccent(suggestedDay,suggestedIdx).c}"><span class="accent-shine">${escapeHtml(motivationSplit.text)}</span> ${motivationSplit.icon}</div>` : ''}` : '';
-  const volumeTrend = computeHomeVolumeTrend();
+  let volumeTrend = null; try{ volumeTrend = computeHomeVolumeTrend(); }catch(err){ console.error('Trend Home VIRIDIS', err); }
   const volumeTrendHtml = volumeTrend ? `<div class="home-quick-stat home-volume-trend"><span class="home-stat-icon">${ICON_CHART}</span><span class="home-stat-copy"><b>${volumeTrend.pct>=0?'+':''}${volumeTrend.pct}%</b><span>Volume · kg × ripetizioni</span><small>Settimana ${state.currentWeek} rispetto alla ${state.currentWeek-1}</small></span></div>` : '';
   el.innerHTML = `
     <div class="home-hero">
@@ -447,7 +459,7 @@ const total = weekly.total;
         <div class="home-days-label">I tuoi giorni</div>
         <div class="home-days-grid">${dayButtons}</div>
       </div>
-      <div class="home-muscle-slot">${renderMuscleMap(progressAccent)}</div>
+      <div class="home-muscle-slot">${safeMuscleMap(progressAccent)}</div>
     </div>
     <div class="home-quick-stats${volumeTrend ? '' : ' single'}">
       <div class="home-quick-stat home-total-stat"><span class="home-stat-icon">${ICON_FLAME}</span><span class="home-stat-copy"><b>${monthlyCount}</b><span>allenamenti completati<br>questo mese</span></span></div>

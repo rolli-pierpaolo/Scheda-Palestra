@@ -36,6 +36,9 @@ function isDesktopDevice(){
 }
 const viewScrollPositions={home:0,active:0,hist:0};
 let viewSwitchSequence=0;
+function safeRender(fn){
+  try{ if(typeof fn === 'function') fn(); }catch(err){ console.error('Errore schermata VIRIDIS', err); if(typeof showRuntimeErrorNotice === 'function') showRuntimeErrorNotice(); }
+}
 function showView(v){
   if(!(v in viewScrollPositions))return;
   const sequence=++viewSwitchSequence;
@@ -54,10 +57,10 @@ function showView(v){
     // Dopo un reload con allenamento in corso la Home nasce vuota (index.html):
     // se la vista di destinazione è vuota, ridisegnala prima di mostrarla,
     // altrimenti l'utente vedrebbe solo lo sfondo nero.
-    if(v === 'home' && typeof renderHome === 'function' && !document.getElementById('viewHome').innerHTML.trim()) renderHome();
-    if(v === 'active' && typeof renderActive === 'function' && !document.getElementById('viewActive').innerHTML.trim()){
-      if(typeof renderDayTabs === 'function') renderDayTabs();
-      renderActive();
+    if(v === 'home' && !document.getElementById('viewHome').innerHTML.trim()) safeRender(typeof renderHome === 'function' ? renderHome : null);
+    if(v === 'active' && !document.getElementById('viewActive').innerHTML.trim()){
+      safeRender(typeof renderDayTabs === 'function' ? renderDayTabs : null);
+      safeRender(typeof renderActive === 'function' ? renderActive : null);
     }
     if(v!=='active' && typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
     if(v!=='active'){
@@ -97,8 +100,8 @@ function showView(v){
     if(v === 'home'){
       animateSuggestedWorkout();
     }
-    if(v === 'hist' && typeof renderProgressOverview === 'function'){
-      renderProgressOverview();
+    if(v === 'hist'){
+      safeRender(typeof renderProgressOverview === 'function' ? renderProgressOverview : null);
     }
     updateThemeColor();
     const accountBtn = document.getElementById('accountBtn');
@@ -297,15 +300,16 @@ function toggleWorkoutDayPicker(){
 
 
 function selectDay(i){
-  discardReorderIfPending();
+  if(!state || !state.days || !state.days[i]) return;
+  try{ discardReorderIfPending(); }catch(err){ console.error('Errore cambio giorno VIRIDIS', err); }
   const tabs = document.getElementById('dayTabsActive');
   if(tabs) tabs.classList.remove('workout-day-tabs-open');
   activeDayIdx=i;
   activeExerciseIdx=null;
   saveActivePos();
-  renderDayTabs();
-  renderActive();
-  updateThemeColor();
+  safeRender(renderDayTabs);
+  safeRender(renderActive);
+  safeRender(updateThemeColor);
 }
 function goToActiveTab(){
   const activeDay = state.days[activeDayIdx];

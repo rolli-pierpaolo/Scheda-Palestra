@@ -3,6 +3,9 @@ let workoutIdentityDirty = false;
 let pendingWorkoutAnchor=null;
 let workoutIdentityOwners=new Map();
 function workoutIdentity(item){
+  // Le righe placeholder renderizzate per settimane senza serie salvate non
+  // esistono nei dati: l'identita' mancante non deve mai bloccare l'app.
+  if(!item || typeof item !== 'object') return '';
   if(!item.uiId){ item.uiId = crypto.randomUUID(); workoutIdentityDirty = true; }
   return item.uiId;
 }
@@ -18,8 +21,9 @@ function prepareWorkoutIdentity(){
     seen.add(workoutIdentity(item));nextOwners.set(item.uiId,item);
   };
   state.days.forEach((day,di)=>{
-    unique(day);
+    try{ unique(day); }catch(err){ console.error('Identita giorno VIRIDIS', err); }
     (day.esercizi||[]).forEach((ex,ei)=>{
+     try{
       unique(ex);
       (ex.sets||[]).forEach((sets,w)=>(sets||[]).forEach((set,si)=>{
         [set,...maxEntriesAfter(ex,w,si).map(m=>m.entry)].forEach((entry,part)=>{
@@ -33,6 +37,7 @@ function prepareWorkoutIdentity(){
           }
         });
       }));
+     }catch(err){ console.error('Identita esercizio VIRIDIS', err); }
     });
   });
   workoutIdentityOwners=nextOwners;

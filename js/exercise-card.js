@@ -159,7 +159,43 @@ function toggleWorkoutTopbarEdit(){
   }
   toggleExerciseEditMode(activeExerciseIdx);
 }
+// Recupero anti-blocco: se un giorno/esercizio salvato fa fallire il render,
+// l'utente deve comunque poter tornare alla Home, ai Progressi o aprire un
+// altro giorno. I dati salvati non vengono toccati.
+function renderActiveFallback(){
+  const main = document.getElementById('viewActive');
+  if(!main) return;
+  const day = state && state.days ? state.days[activeDayIdx] : null;
+  const otherDays = (state && state.days ? state.days : [])
+    .map((d,i)=> i===activeDayIdx ? '' : `<button type="button" class="add-ex small2" onclick="selectDay(${i});showView('active')">Apri ${escapeHtml(d && d.name ? d.name : 'Giorno '+(i+1))}</button>`)
+    .join('');
+  main.innerHTML = `<div class="empty-day">
+      <div class="empty-day-title">Questo allenamento non si è aperto</div>
+      <div class="empty-day-sub">${escapeHtml(day && day.name ? day.name : 'Giorno '+(activeDayIdx+1))} ha un dato che blocca la schermata. I salvataggi restano intatti: puoi saltarlo e fare un altro allenamento.</div>
+      <div style="display:grid;gap:10px;margin-top:16px;">
+        ${otherDays}
+        <button type="button" class="add-ex small2" onclick="showHome()">Torna alla Home</button>
+        <button type="button" class="add-ex small2" onclick="showView('hist')">Vai ai Progressi</button>
+      </div>
+    </div>`;
+}
+function renderExerciseFallback(ex){
+  return `<div class="card"><div class="empty-day">
+      <div class="empty-day-title">${escapeHtml(ex && ex.nome ? ex.nome : 'Esercizio')}</div>
+      <div class="empty-day-sub">Questo esercizio non si è aperto, ma gli altri esercizi e giorni restano utilizzabili. I salvataggi restano intatti.</div>
+    </div></div>`;
+}
 function renderActive(){
+  try{
+    renderActiveInner();
+  }catch(err){
+    console.error('Errore apertura allenamento VIRIDIS', err);
+    try{ renderDayTabs(); }catch(e){}
+    renderActiveFallback();
+    if(typeof showRuntimeErrorNotice === 'function') showRuntimeErrorNotice();
+  }
+}
+function renderActiveInner(){
   prepareWorkoutIdentity();
   if(typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
   const day = state.days[activeDayIdx];
@@ -213,9 +249,15 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
   progress.items.forEach((it, slideIdx) => {
     const ex = day.esercizi[it.exi];
     const partnerExi = findLinkedPartner(it.exi)?.exi ?? null;
-    const cardHtml = partnerExi!==null
-      ? linkedExerciseCard(ex, it.exi, day.esercizi[partnerExi], partnerExi, a, dayManagementHtml)
-      : exerciseCard(ex, it.exi, a, dayManagementHtml);
+    let cardHtml;
+    try{
+      cardHtml = partnerExi!==null
+        ? linkedExerciseCard(ex, it.exi, day.esercizi[partnerExi], partnerExi, a, dayManagementHtml)
+        : exerciseCard(ex, it.exi, a, dayManagementHtml);
+    }catch(err){
+      console.error('Errore apertura esercizio VIRIDIS', err);
+      cardHtml = renderExerciseFallback(ex);
+    }
     slidesHtml += `<div class="ex-carousel-slide${slideIdx===activeSlideIdx?' current':''}">${cardHtml}</div>`;
   });
   const carouselHtml = progress.total>0 ? `
@@ -1386,7 +1428,10 @@ function updateSet(exi, w, si, field, val, recordPeso, isDraft=false){
 }
 
 const openSeriesComparisons=new Set();
-function seriesComparisonKey(ex,w,si){return JSON.stringify([workoutIdentity(ex),w,workoutIdentity(ex.sets[w][si])]);}
+function seriesComparisonKey(ex,w,si){
+  const current = ex && ex.sets && ex.sets[w] ? ex.sets[w][si] : null;
+  return JSON.stringify([workoutIdentity(ex),w,workoutIdentity(current) || ('placeholder-'+si)]);
+}
 function syncSeriesComparison(button,animate=false){
   const output=button.closest('.rip-cell')?.querySelector('.rep-comparison');
   if(!output)return;
@@ -1456,7 +1501,7 @@ function showRepComparison(exi, w, si, btn){
   } else {
     const nowNum = Number(String(current).replace(',','.'));
     const prevNum = Number(String(previous).replace(',','.'));
-    const sameWeight=historyWeightKey(ex.sets[w][si].peso)===historyWeightKey(ex.sets[w-1][si].peso);
+    const sameWeight=historyWeightKey(ex.sets[w]?.[si]?.peso)===historyWeightKey(ex.sets[w-1][si].peso);
     const delta = current && sameWeight && Number.isFinite(nowNum) && Number.isFinite(prevNum) ? nowNum - prevNum : null;
     const deltaText = delta === null || delta === 0 ? '' : ` · ${delta>0?'+':''}${String(delta).replace('.',',')}`;
     const weight = String(ex.sets[w-1][si].peso ?? '').trim();

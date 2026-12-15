@@ -2039,6 +2039,58 @@ test('tap rapido sul campo rip dopo un tasto della tastiera rapida non viene ing
   assert.strictEqual(bar.hidden, false, 'la tastiera rapida deve restare aperta sul campo rip');
 });
 
+
+test('giorno con serie placeholder e confronto settimana precedente si apre (bug quinto giorno)', () => {
+  const window = loadApp();
+  window.__bridge.state = {
+    title:'WO test', weeksPerBlock:4, currentWeek:2, completedWeeks:[0,1],
+    completedTrainingDays:[0], trainingQueue:[1], currentTrainingDayIdx:1,
+    days:[
+      { name:'PUSH DAY', esercizi:[{ nome:'Ex A', recupero:['60s','60s','60s','60s'], schema:['','','',''], weekDone:[true,true,false,false], weekSkipped:[false,false,false,false], sets:[[{peso:'10',rip:'10'}],[{peso:'10',rip:'10'}],[{peso:'10',rip:'9'}],[]] }] },
+      { name:'LOWER DAY', esercizi:[
+        { nome:'Leg extention', recupero:['','','',''], schema:['','1x8-10','1x8-10','1x8-10'], weekDone:[false,true,false,false], weekSkipped:[true,false,false,false],
+          sets:[[],[{peso:'79',rip:'8'},{peso:'73',rip:'11'},{peso:'66',rip:'15'}],[{peso:'79',rip:'9'}],[]], maxEntries:[[],[],[],[]] },
+        { nome:'Leg curl', recupero:['','','',''], schema:['','','1x8-10','1x8-10'], weekDone:[false,true,false,false], weekSkipped:[false,false,false,false],
+          sets:[[],[{peso:'63',rip:'8'},{peso:'57',rip:'10'}],[],[]], maxEntries:[[],[],[],[]] }
+      ] }
+    ]
+  };
+  window.__bridge.activeDayIdx = 0;
+  window.__bridge.collapsedMap = {};
+  window.selectDay(1);
+  const html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Leg extention') && html.includes('Leg curl'), 'il quinto giorno deve aprirsi con i suoi esercizi');
+  assert.ok(html.includes('Confronta'), 'il confronto con la settimana precedente deve restare visibile anche sulle righe placeholder');
+  assert.ok(!html.includes('non si è aperto'), 'non deve finire nel fallback');
+  window.selectDay(0);
+  assert.strictEqual(window.__bridge.activeDayIdx, 0, 'deve poter tornare a un altro giorno');
+});
+
+test('un giorno corrotto non blocca app: fallback con salto ad altro giorno, Home e Progressi', async () => {
+  const window = loadApp();
+  const mkDay = (name, exName) => ({ name, esercizi:[{ nome:exName, recupero:['60s','60s','60s','60s'], schema:['','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false], sets:[[{peso:'10',rip:'10'}],[],[],[]] }] });
+  window.__bridge.state = {
+    title:'WO test', weeksPerBlock:4, currentWeek:0, completedWeeks:[],
+    completedTrainingDays:[], trainingQueue:[1], currentTrainingDayIdx:1,
+    days:[mkDay('PUSH DAY','Ex A'), mkDay('PULL DAY','Ex B'), mkDay('LEGS DAY','Squat')]
+  };
+  window.__bridge.collapsedMap = {};
+  Object.defineProperty(window.__bridge.state.days[1].esercizi[0], 'nome', { get(){ throw new Error('dato corrotto sintetico'); } });
+  window.selectDay(1);
+  let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('non si è aperto'), 'il giorno corrotto deve mostrare il fallback, non una schermata vuota');
+  assert.ok(html.includes('Apri LEGS DAY') && html.includes('Torna alla Home'), 'il fallback deve permettere di saltare il giorno');
+  window.selectDay(2);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Squat'), 'dopo il giorno corrotto un altro allenamento deve aprirsi davvero');
+  window.showHome();
+  await new Promise(r=>setTimeout(r,200));
+  assert.notStrictEqual(window.document.getElementById('viewHome').style.display, 'none', 'Home deve restare raggiungibile');
+  window.showView('hist');
+  await new Promise(r=>setTimeout(r,200));
+  assert.notStrictEqual(window.document.getElementById('viewHist').style.display, 'none', 'Progressi deve restare raggiungibile');
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for(const t of tests){
