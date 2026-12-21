@@ -903,7 +903,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
     const weekDone = !!(ex.weekDone && ex.weekDone[w]);
     const weekSkipped = !!(ex.weekSkipped && ex.weekSkipped[w]);
 
-    const isCollapsed = (wkey in collapsedMap) ? !!collapsedMap[wkey] : (!isCurrentWeek || weekDone || weekSkipped);
+    const isCollapsed = (isCurrentWeek && !weekDone && !weekSkipped) ? false : ((wkey in collapsedMap) ? !!collapsedMap[wkey] : (!isCurrentWeek || weekDone || weekSkipped));
     const isCompletedGroup = !isCurrentWeek && (isPastWeek || isCompletedWeek || weekDone || weekSkipped);
     const isFutureGroup = !isCurrentWeek && !isCompletedGroup;
 
