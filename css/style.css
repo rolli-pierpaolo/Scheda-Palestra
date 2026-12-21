@@ -1787,3 +1787,5 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
   .set-series-group.is-current-set,.linked-set-group.is-current-set{transition:none!important;}
 }
 
+
+.day-complete-exercise{flex:0 0 112px;min-height:60px;border-radius:12px;font:inherit;font-size:12px;font-weight:800;background:var(--green);border:1px solid var(--green);color:#0b120c;}

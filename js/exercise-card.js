@@ -46,7 +46,7 @@ function renderDayExerciseStrip(progress, accent, activeExi){
     const status=it.isDone?'completato':isCurrent?'selezionato':'da fare';
     return `<button class="${cls}" style="--accent:${accent}" onpointerdown="startExerciseStripGesture(event)" onpointermove="trackExerciseStripGesture(event)" onpointerup="endExerciseStripGesture()" onclick="activateExerciseChip(${it.exi})" aria-current="${isCurrent?'step':'false'}" aria-label="Esercizio ${it.pos}: ${escapeAttr(ex.nome||'senza nome')}, ${status}"><span class="day-ex-chip-pos">${it.pos}</span><span class="day-ex-chip-name">${escapeHtml(ex.nome||'Esercizio')}</span></button>`;
   }).join('');
-  return `<div class="day-ex-strip" id="dayExStrip">${chips}<button type="button" class="day-add-exercise" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button></div>`;
+  return `<div class="day-ex-strip" id="dayExStrip">${chips}<button type="button" class="day-add-exercise" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button><button type="button" class="day-complete-exercise" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button></div>`;
 }
 function renderWorkoutProgress(progress, activeExi, accent){
   if(!progress.total) return '';
@@ -57,6 +57,9 @@ function renderWorkoutProgress(progress, activeExi, accent){
     <div class="workout-progress-copy"><span>Esercizio <b>${position}</b> di ${progress.total}</span><b>${percent}%</b></div>
     <div class="workout-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${position}" aria-label="Esercizio ${position} di ${progress.total}"><span style="width:${percent}%"></span></div>
   </section>`;
+}
+function centerCurrentExerciseChip(){
+  requestAnimationFrame(()=>{const strip=document.getElementById('dayExStrip');const chip=strip&&strip.querySelector('.day-ex-chip.current');if(!strip||!chip||typeof strip.scrollTo!=='function')return;strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2,behavior:prefersReducedMotion()?'instant':'smooth'});});
 }
 function pulseCurrentExerciseChip(){
   if(typeof gsap === "undefined" || prefersReducedMotion()) return;
@@ -273,6 +276,7 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
 
   updateBlockFinishTab();
   pulseCurrentExerciseChip();
+  centerCurrentExerciseChip();
   updateWorkoutTopbarTitle();
 
   const currentCard = document.querySelector("#viewActive .ex-carousel-slide.current .card");
