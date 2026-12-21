@@ -1859,3 +1859,7 @@ body.on-workout .viridis-liquid-page{opacity:0!important;}
 #settingsModal .modal-box{height:min(94dvh,900px)!important;max-height:94dvh!important;}
 #settingsModal .modal-body{padding-bottom:calc(180px + env(safe-area-inset-bottom))!important;}
 #settingsModal .modal-head{background:#191b1a!important;opacity:1!important;}
+/* v1.175: header e ricerca Impostazioni davvero opachi e sopra le righe */
+#settingsModal .modal-head{position:sticky!important;top:0!important;z-index:30!important;}
+#settingsModal .settings-menu-search{top:49px!important;z-index:20!important;background:#191b1a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+body.theme-light #settingsModal .modal-head,body.theme-light #settingsModal .settings-menu-search{background:#f9fbf7!important;}
