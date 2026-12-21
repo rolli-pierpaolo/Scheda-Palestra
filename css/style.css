@@ -1832,3 +1832,9 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .card{background:#171a18!important;border-radius:28px!important;}
 .set-series-group{background:#101211!important;border-radius:24px!important;padding:18px!important;}
 .set-series-group input{font-size:42px!important;text-align:center!important;}
+
+/* v1.169 numeri anteprima, colore giorno invariato */
+:root{--accent:initial;}
+.set-series-group input{font-size:56px!important;min-height:84px!important;}
+.card h2,.ex-title{font-size:34px!important;}
+.home-suggested-name{font-size:48px!important;}
