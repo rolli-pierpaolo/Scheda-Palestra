@@ -1803,3 +1803,5 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .day-ex-strip::after{content:'';flex:0 0 24px;}
 .bottom-nav{background:#121413!important;}
 .bottom-nav::before{display:none!important;}
+.bottom-nav{z-index:80!important;}
+.viridis-liquid-page{z-index:0!important;pointer-events:none!important;}
