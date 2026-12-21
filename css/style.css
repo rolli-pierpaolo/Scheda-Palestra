@@ -1812,3 +1812,6 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .day-ex-chip.current{outline:2px solid var(--green);}
 .card{border-radius:26px!important;background:#171a18!important;}
 .bottom-nav{border-radius:24px!important;padding:6px!important;}
+.day-complete-exercise{position:static!important;flex:0 0 132px!important;}
+.day-ex-strip{padding-right:48px!important;}
+.day-ex-strip::after{flex-basis:40px!important;}
