@@ -1863,3 +1863,12 @@ body.on-workout .viridis-liquid-page{opacity:0!important;}
 #settingsModal .modal-head{position:sticky!important;top:0!important;z-index:30!important;}
 #settingsModal .settings-menu-search{top:47px!important;z-index:20!important;background:#191b1a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 body.theme-light #settingsModal .modal-head,body.theme-light #settingsModal .settings-menu-search{background:#f9fbf7!important;}
+/* v1.177: i numeri restano grandi anche mentre si scrive / in focus allenamento */
+body.training-focus .set-series-group :is(.kg-wrap,.rip-wrap) .set-input,
+body.training-focus .linked-set-group :is(.kg-wrap,.rip-wrap) .set-input,
+body.quick-keyboard-open .set-series-group .set-input,
+.set-series-group .set-input:focus,
+.linked-set-group .set-input:focus{height:74px!important;min-height:74px!important;line-height:74px!important;font-size:40px!important;color:#777B77!important;-webkit-text-fill-color:#777B77!important;}
+body.training-focus .set-series-group .set-input::placeholder,
+body.training-focus .linked-set-group .set-input::placeholder{font-size:40px!important;color:#777B77!important;-webkit-text-fill-color:#777B77!important;}
+body.training-focus .set-series-group .stepper{height:74px!important;flex-basis:28px!important;width:28px!important;}
