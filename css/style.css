@@ -1844,3 +1844,6 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .set-series-group .kg-wrap,.set-series-group .rip-wrap{min-height:76px!important;}
 .set-series-group .kg-wrap .set-input,.set-series-group .rip-wrap .set-input{height:74px!important;min-height:74px!important;line-height:74px!important;padding:0 4px!important;}
 .set-series-group .stepper{height:74px!important;}
+body.on-workout .viridis-liquid-page{opacity:0!important;}
+.set-series-group .stepper{display:flex!important;align-items:center!important;justify-content:center!important;}
+.kg-unit{align-self:center!important;}
