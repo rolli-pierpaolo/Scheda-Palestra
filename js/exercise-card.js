@@ -59,7 +59,8 @@ function renderWorkoutProgress(progress, activeExi, accent){
   </section>`;
 }
 function centerCurrentExerciseChip(){
-  requestAnimationFrame(()=>{const strip=document.getElementById('dayExStrip');const chip=strip&&strip.querySelector('.day-ex-chip.current');if(!strip||!chip||typeof strip.scrollTo!=='function')return;strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2,behavior:prefersReducedMotion()?'instant':'smooth'});});
+  const center=()=>{const strip=document.getElementById('dayExStrip');const chip=strip&&strip.querySelector('.day-ex-chip.current');if(!strip||!chip||typeof strip.scrollTo!=='function'||!strip.clientWidth)return;strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2,behavior:prefersReducedMotion()?'instant':'smooth'});};
+  requestAnimationFrame(()=>requestAnimationFrame(center));setTimeout(center,120);
 }
 function pulseCurrentExerciseChip(){
   if(typeof gsap === "undefined" || prefersReducedMotion()) return;
