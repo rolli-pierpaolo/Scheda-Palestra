@@ -1853,3 +1853,4 @@ body.on-workout .viridis-liquid-page{opacity:0!important;}
 .set-series-group .stepper{flex-basis:28px!important;width:28px!important;}
 .set-input,.set-input::placeholder{font-size:34px!important;}
 .kg-unit{font-size:11px!important;}
+.set-series-group .set-input,.set-series-group .set-input::placeholder{font-size:34px!important;}
