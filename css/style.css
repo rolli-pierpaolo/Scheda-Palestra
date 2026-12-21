@@ -1839,3 +1839,5 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .card h2,.ex-title{font-size:34px!important;}
 .home-suggested-name{font-size:48px!important;}
 .set-input,.set-input::placeholder{font-size:56px!important;font-weight:900!important;text-align:center!important;}
+.set-input,.set-input::placeholder{font-size:40px!important;}
+.kg-wrap .set-input{min-width:72px!important;}
