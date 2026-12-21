@@ -1815,3 +1815,5 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .day-complete-exercise{position:static!important;flex:0 0 132px!important;}
 .day-ex-strip{padding-right:48px!important;}
 .day-ex-strip::after{flex-basis:40px!important;}
+.day-ex-strip{scroll-snap-type:x proximity!important;}
+.day-complete-exercise{scroll-snap-align:end;}
