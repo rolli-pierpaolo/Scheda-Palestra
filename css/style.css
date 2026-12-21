@@ -1789,3 +1789,13 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 
 
 .day-complete-exercise{flex:0 0 112px;min-height:60px;border-radius:12px;font:inherit;font-size:12px;font-weight:800;background:var(--green);border:1px solid var(--green);color:#0b120c;}
+
+/* Premium audit v1.164 */
+.day-ex-strip{padding-inline:14px 28px;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 24px),transparent);}
+.day-complete-exercise{flex-basis:124px;text-align:center;line-height:1.15;padding:8px;}
+.bottom-nav{background:rgba(18,20,19,.94);border-color:rgba(255,255,255,.1);}
+.bottom-nav::before{opacity:.18;}
+.topbar,.workout-topbar,.hist-topbar{background:rgba(13,13,13,.94)!important;backdrop-filter:blur(16px);}
+.modal-overlay{align-items:flex-end;justify-content:center;padding-inline:8px;}
+.modal-box,.ex-context-sheet{margin-inline:auto;background:#171918!important;border:1px solid rgba(255,255,255,.11);border-radius:24px 24px 0 0;}
+.card{border-color:rgba(255,255,255,.08);box-shadow:0 10px 28px rgba(0,0,0,.3);}
