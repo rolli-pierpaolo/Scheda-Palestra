@@ -1838,3 +1838,4 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .set-series-group input{font-size:56px!important;min-height:84px!important;}
 .card h2,.ex-title{font-size:34px!important;}
 .home-suggested-name{font-size:48px!important;}
+.set-input,.set-input::placeholder{font-size:56px!important;font-weight:900!important;text-align:center!important;}
