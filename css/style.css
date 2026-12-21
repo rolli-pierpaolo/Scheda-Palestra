@@ -1799,3 +1799,7 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .modal-overlay{align-items:flex-end;justify-content:center;padding-inline:8px;}
 .modal-box,.ex-context-sheet{margin-inline:auto;background:#171918!important;border:1px solid rgba(255,255,255,.11);border-radius:24px 24px 0 0;}
 .card{border-color:rgba(255,255,255,.08);box-shadow:0 10px 28px rgba(0,0,0,.3);}
+.day-ex-strip{mask-image:none;padding-right:36px;}
+.day-ex-strip::after{content:'';flex:0 0 24px;}
+.bottom-nav{background:#121413!important;}
+.bottom-nav::before{display:none!important;}
