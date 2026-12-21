@@ -1872,3 +1872,6 @@ body.quick-keyboard-open .set-series-group .set-input,
 body.training-focus .set-series-group .set-input::placeholder,
 body.training-focus .linked-set-group .set-input::placeholder{font-size:40px!important;color:#777B77!important;-webkit-text-fill-color:#777B77!important;}
 body.training-focus .set-series-group .stepper{height:74px!important;flex-basis:28px!important;width:28px!important;}
+/* v1.178: toccando un campo vuoto sparisce lo 0 finto, resta solo il cursore */
+.set-series-group .set-input:focus::placeholder,
+.linked-set-group .set-input:focus::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important;}
