@@ -1817,3 +1817,12 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .day-ex-strip::after{flex-basis:40px!important;}
 .day-ex-strip{scroll-snap-type:x proximity!important;}
 .day-complete-exercise{scroll-snap-align:end;}
+
+/* Premium visibile v1.167 */
+.home-suggested-btn{border-radius:28px!important;padding:26px 112px 26px 22px!important;background:linear-gradient(145deg,#1c241b,#121512)!important;border:1px solid rgba(142,230,58,.35)!important;}
+.home-suggested-name{font-size:40px!important;line-height:1!important;color:#f4f6f1!important;}
+.home-suggested-label{color:#8ee63a!important;}
+.card{padding:20px!important;}
+.card h2,.ex-title{font-size:26px!important;line-height:1.15!important;}
+.day-ex-chip{min-height:64px!important;}
+.set-series-group input{font-size:34px!important;font-weight:900!important;}
