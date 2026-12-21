@@ -58,9 +58,11 @@ function renderWorkoutProgress(progress, activeExi, accent){
     <div class="workout-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${position}" aria-label="Esercizio ${position} di ${progress.total}"><span style="width:${percent}%"></span></div>
   </section>`;
 }
+let lastCenteredExerciseKey='';
 function centerCurrentExerciseChip(){
-  const center=()=>{const strip=document.getElementById('dayExStrip');const chip=strip&&strip.querySelector('.day-ex-chip.current');if(!strip||!chip||typeof strip.scrollTo!=='function'||!strip.clientWidth)return;strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2,behavior:prefersReducedMotion()?'instant':'smooth'});};
-  requestAnimationFrame(()=>requestAnimationFrame(center));setTimeout(center,120);
+  const key=activeDayIdx+':'+activeExerciseIdx;if(key===lastCenteredExerciseKey)return;lastCenteredExerciseKey=key;
+  const center=()=>{const strip=document.getElementById('dayExStrip');const chip=strip&&strip.querySelector('.day-ex-chip.current');if(!strip||!chip||typeof strip.scrollTo!=='function'||!strip.clientWidth)return;strip.scrollTo({left:chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2,behavior:'instant'});};
+  requestAnimationFrame(center);
 }
 function pulseCurrentExerciseChip(){
   if(typeof gsap === "undefined" || prefersReducedMotion()) return;
@@ -126,7 +128,7 @@ function goToExerciseSlide(exi){
   if(stripWrap) stripWrap.outerHTML = renderDayExerciseStrip(progress, dayAccent(day, activeDayIdx).c, exi);
   requestAnimationFrame(()=>{
     const currentChip = document.querySelector('#dayExStrip .day-ex-chip.current');
-    if(currentChip && typeof currentChip.scrollIntoView === 'function') currentChip.scrollIntoView({block:'nearest',inline:'center',behavior:prefersReducedMotion()?'instant':'smooth'});
+    if(currentChip && typeof currentChip.scrollIntoView === 'function') currentChip.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
   });
   if(typeof refreshCurrentSeriesFocus==='function')refreshCurrentSeriesFocus();
   pulseCurrentExerciseChip();

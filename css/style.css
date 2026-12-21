@@ -1805,3 +1805,10 @@ body.theme-light .series-active-indicator{background:color-mix(in srgb,var(--acc
 .bottom-nav::before{display:none!important;}
 .bottom-nav{z-index:80!important;}
 .viridis-liquid-page{z-index:0!important;pointer-events:none!important;}
+
+/* v1.165 visibile */
+.day-complete-exercise{position:sticky;right:8px;z-index:3;box-shadow:0 8px 22px rgba(0,0,0,.45);}
+.day-ex-chip{border-radius:16px!important;background:#1b1e1c!important;}
+.day-ex-chip.current{outline:2px solid var(--green);}
+.card{border-radius:26px!important;background:#171a18!important;}
+.bottom-nav{border-radius:24px!important;padding:6px!important;}
