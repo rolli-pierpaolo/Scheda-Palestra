@@ -125,8 +125,8 @@ function renderExerciseActionBar(day, accent){
   const skipCall = partnerExi!==null ? `toggleWeekSkipped(${exi},${w});toggleWeekSkipped(${partnerExi},${w})` : `toggleWeekSkipped(${exi},${w})`;
   const doneCall = partnerExi!==null ? `toggleWeekDone(${exi},${w});toggleWeekDone(${partnerExi},${w})` : `toggleWeekDone(${exi},${w})`;
   return `<div class="exercise-action-bar" id="exerciseActionBar" style="--accent:${accent}">
-    <button type="button" class="exercise-action-skip ${weekSkipped?'checked':''}" aria-pressed="${weekSkipped?'true':'false'}" onclick="${skipCall}">⏭<span>Salta esercizio</span></button>
-    <button type="button" class="exercise-action-done ${weekDone?'checked':''}" aria-pressed="${weekDone?'true':'false'}" onclick="${doneCall}">${ICON_CHECK}<span>Completa esercizio</span></button>
+    <button type="button" class="exercise-action-skip ${weekSkipped?'checked':''}" aria-pressed="${weekSkipped?'true':'false'}" onclick="${skipCall}" aria-label="Salta esercizio">⏭<span>Salta</span></button>
+    <button type="button" class="exercise-action-done ${weekDone?'checked':''}" aria-pressed="${weekDone?'true':'false'}" onclick="${doneCall}" aria-label="Completa esercizio">${ICON_CHECK}<span>Completa</span></button>
   </div>`;
 }
 function syncExerciseActionBar(day, accent){
