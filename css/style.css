@@ -1900,3 +1900,7 @@ body:has(.exercise-outside-actions) .workout-rest-panel{bottom:calc(92px + env(s
 .finish-workout-overlay{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}
 .finish-workout-overlay .finish-modal{max-height:calc(100dvh - 130px - env(safe-area-inset-bottom));overflow-y:auto;}
 #weekDoneModal{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+
+/* v1.183: niente quadrato interno intorno alle serie della settimana corrente */
+.week-block.current-week-block{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;}
+body.theme-light #viewActive .week-block.current-week-block{background:transparent!important;box-shadow:none!important;}

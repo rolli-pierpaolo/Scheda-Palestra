@@ -339,7 +339,6 @@ body.training-focus .set-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr
    giorno attivo, serie completata, record. Il resto diventa neutro. */
 .card{border:1px solid var(--line);background:var(--panel2);box-shadow:0 8px 24px rgba(0,0,0,.28);}
 .ex-sticky-header{border:1px solid var(--line);color:var(--text);}
-.week-block.current-week-block{border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.28);}
 .progression-hint{color:var(--muted);background:var(--panel2);border:1px solid var(--line);}
 .kg-fill-chip{border-color:var(--line);color:var(--muted);}
 .rep-compare-btn:not(:disabled){color:var(--muted);}
