@@ -1,6 +1,6 @@
 // Prova la rete e usa la cache se il dispositivo e offline.
 
-const CACHE_NAME = 'logbook-cache-v169';
+const CACHE_NAME = 'logbook-cache-v170';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,7 @@ const CORE_ASSETS = [
   './js/calendar.js',
   './js/plate-calc.js',
   './js/exercise-library.js',
+  './js/logo.js',
   './js/home.js',
   './js/achievements.js',
   './js/onboarding.js',

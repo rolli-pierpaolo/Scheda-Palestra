@@ -1904,3 +1904,16 @@ body:has(.exercise-outside-actions) .workout-rest-panel{bottom:calc(92px + env(s
 /* v1.183: niente quadrato interno intorno alle serie della settimana corrente */
 .week-block.current-week-block{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;}
 body.theme-light #viewActive .week-block.current-week-block{background:transparent!important;box-shadow:none!important;}
+
+/* v1.184: logo Viridis metallo liquido (palla -> cerchio -> V asimmetrica) */
+.topbar-copy{display:flex;align-items:center;justify-content:center;gap:8px;}
+.topbar-logo{display:inline-flex;flex:0 0 auto;width:26px;height:23px;}
+.topbar-logo .viridis-logo-mark{width:26px;height:23px;display:block;filter:drop-shadow(0 0 6px rgba(142,230,58,.45));}
+.topbar.is-workout-header .topbar-logo{width:22px;height:19px;}
+.topbar.is-workout-header .topbar-logo .viridis-logo-mark{width:22px;height:19px;}
+/* In Home il logo grande con la scritta e' nella hero: la topbar mostra il marchio solo da scrollata */
+body.on-home .topbar:not(.topbar-scrolled) .topbar-copy{visibility:hidden;}
+.home-logo{text-align:center;margin:2px auto 10px;pointer-events:none;}
+.home-logo .viridis-logo-home-svg{width:min(190px,52vw);height:auto;display:block;margin:0 auto;overflow:visible;}
+.viridis-logo-word{font-family:var(--font-logo);font-size:30px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text);margin-top:2px;}
+body.theme-light .viridis-logo-word{color:#15200c;}

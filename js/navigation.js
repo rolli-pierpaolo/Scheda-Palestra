@@ -92,7 +92,7 @@ function showView(v){
     if(v==='active'){
       if(typeof updateWorkoutTopbarTitle==='function') updateWorkoutTopbarTitle();
     } else {
-      if(topbarTitle) topbarTitle.innerHTML = '<span class="brand-letter-v">V</span>iridis';
+      if(topbarTitle) topbarTitle.textContent = 'Viridis';
       if(topbarSubtitle) topbarSubtitle.hidden = true;
       if(workoutEdit) workoutEdit.hidden = true;
     }

@@ -442,6 +442,7 @@ const total = weekly.total;
   const volumeTrendHtml = volumeTrend ? `<div class="home-quick-stat home-volume-trend"><span class="home-stat-icon">${ICON_CHART}</span><span class="home-stat-copy"><b>${volumeTrend.pct>=0?'+':''}${volumeTrend.pct}%</b><span>Volume · kg × ripetizioni</span><small>Settimana ${state.currentWeek} rispetto alla ${state.currentWeek-1}</small></span></div>` : '';
   el.innerHTML = `
     <div class="home-hero">
+      <div id="homeLogo" class="home-logo"></div>
       <div class="home-progress-module">
         <div class="home-block-week">SETTIMANA ${blockWeek} DI ${state.weeksPerBlock||4}</div>
         <div class="home-progress-day">
@@ -467,6 +468,7 @@ const total = weekly.total;
     </div>
     ${renderWorkoutSaveStatus()}
   `;
+  if(typeof ViridisLogo !== "undefined") ViridisLogo.mountHome(document.getElementById('homeLogo'));
   if(typeof gsap !== "undefined" && !prefersReducedMotion()){
   const progressCount = document.getElementById('homeProgressCount');
   const progressBar = document.getElementById('homeProgressBar');
