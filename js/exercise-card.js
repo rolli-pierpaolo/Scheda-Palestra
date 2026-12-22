@@ -109,6 +109,44 @@ function renderExerciseJumpIndex(progress, accent){
     <button class="ex-nav-arrow next" ${hasNext?`onclick="goToExerciseSlide(${nextExi})"`:'style="visibility:hidden" tabindex="-1"'} aria-label="Esercizio successivo">›</button>
   </div>`;
 }
+
+function renderExerciseActionBar(day, accent){
+  const w = state.currentWeek || 0;
+  const exi = activeExerciseIdx;
+  const ex = day && day.esercizi[exi];
+  if(!ex) return '';
+  const partner = findLinkedPartner(exi);
+  const partnerExi = partner ? partner.exi : null;
+  if(allExercisesClosed(day)){
+    return `<div class="exercise-action-bar" id="exerciseActionBar" style="--accent:${accent}"><button type="button" class="exercise-action-done exercise-action-full" onclick="openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK}<span>Completa giorno</span></button></div>`;
+  }
+  const weekDone = !!(ex.weekDone && ex.weekDone[w]);
+  const weekSkipped = !!(ex.weekSkipped && ex.weekSkipped[w]);
+  const skipCall = partnerExi!==null ? `toggleWeekSkipped(${exi},${w});toggleWeekSkipped(${partnerExi},${w})` : `toggleWeekSkipped(${exi},${w})`;
+  const doneCall = partnerExi!==null ? `toggleWeekDone(${exi},${w});toggleWeekDone(${partnerExi},${w})` : `toggleWeekDone(${exi},${w})`;
+  return `<div class="exercise-action-bar" id="exerciseActionBar" style="--accent:${accent}">
+    <button type="button" class="exercise-action-skip ${weekSkipped?'checked':''}" aria-pressed="${weekSkipped?'true':'false'}" onclick="${skipCall}">⏭<span>Salta esercizio</span></button>
+    <button type="button" class="exercise-action-done ${weekDone?'checked':''}" aria-pressed="${weekDone?'true':'false'}" onclick="${doneCall}">${ICON_CHECK}<span>Completa esercizio</span></button>
+  </div>`;
+}
+function syncExerciseActionBar(day, accent){
+  document.getElementById('exerciseActionBar')?.remove();
+  if(!day) return;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = renderExerciseActionBar(day, accent).trim();
+  if(tpl.content.firstElementChild) document.body.appendChild(tpl.content.firstElementChild);
+}
+function scrollToCurrentExerciseTop(){
+  requestAnimationFrame(()=>{
+    const card = document.querySelector('#viewActive .ex-carousel-slide.current .card');
+    if(!card) return;
+    const topbar = document.querySelector('.topbar');
+    const offset = (topbar ? topbar.getBoundingClientRect().height : 0) + 8;
+    const y = Math.max(0, window.scrollY + card.getBoundingClientRect().top - offset);
+    window.scrollTo({top:y, behavior:'instant'});
+  });
+}
+
 function goToExerciseSlide(exi){
   const day = state.days[activeDayIdx];
   if(!day || !day.esercizi[exi]) return;
@@ -126,10 +164,10 @@ function goToExerciseSlide(exi){
   if(navWrap) navWrap.outerHTML = renderExerciseJumpIndex(progress, dayAccent(day, activeDayIdx).c);
   const stripWrap = document.getElementById('dayExStrip');
   if(stripWrap) stripWrap.outerHTML = renderDayExerciseStrip(progress, dayAccent(day, activeDayIdx).c, exi);
-  requestAnimationFrame(()=>{
-    const currentChip = document.querySelector('#dayExStrip .day-ex-chip.current');
-    if(currentChip && typeof currentChip.scrollIntoView === 'function') currentChip.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
-  });
+  syncExerciseActionBar(day, dayAccent(day, activeDayIdx).c);
+  lastCenteredExerciseKey='';
+  centerCurrentExerciseChip();
+  scrollToCurrentExerciseTop();
   if(typeof refreshCurrentSeriesFocus==='function')refreshCurrentSeriesFocus();
   pulseCurrentExerciseChip();
 }
@@ -218,6 +256,7 @@ function renderActiveInner(){
   document.body.style.setProperty('--water-mid', darkenColor(a.c,0.55));
   document.body.style.setProperty('--water-glow', darkenColor(a.c,0.85));
   if(reorderMode){
+    syncExerciseActionBar(null);
     main.innerHTML = renderReorderList(day);
     return;
   }
@@ -272,6 +311,7 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
     </div>` : '';
 
   main.innerHTML = renderWorkoutTimer() + workoutProgressHtml + dayExStripHtml + dayActionsHtml + switchTrainingDay + emptyState + carouselHtml;
+  syncExerciseActionBar(progress.total>0 ? day : null, a.c);
   refreshAllSeriesFinishUI();
     autoGrowAllExNames();
     autoGrowAllExSchema();
@@ -903,7 +943,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
     const weekDone = !!(ex.weekDone && ex.weekDone[w]);
     const weekSkipped = !!(ex.weekSkipped && ex.weekSkipped[w]);
 
-    const isCollapsed = (isCurrentWeek && !weekDone && !weekSkipped) ? false : ((wkey in collapsedMap) ? !!collapsedMap[wkey] : (!isCurrentWeek || weekDone || weekSkipped));
+    const isCollapsed = isFutureWeek ? true : ((isCurrentWeek && !weekDone && !weekSkipped) ? false : ((wkey in collapsedMap) ? !!collapsedMap[wkey] : (!isCurrentWeek || weekDone || weekSkipped)));
     const isCompletedGroup = !isCurrentWeek && (isPastWeek || isCompletedWeek || weekDone || weekSkipped);
     const isFutureGroup = !isCurrentWeek && !isCompletedGroup;
 
@@ -2125,8 +2165,9 @@ const isFutureWeek = w > state.currentWeek;
 
     const weekDone = !!(exA.weekDone && exA.weekDone[w]);
     const weekSkipped = !!(exA.weekSkipped && exA.weekSkipped[w]);
-    const isCollapsed =
-      (wkey in collapsedMap)
+    const isCollapsed = isFutureWeek ? true
+      : (isCurrentWeek && !weekDone && !weekSkipped) ? false
+      : (wkey in collapsedMap)
       ? !!collapsedMap[wkey]
       : (!isCurrentWeek || weekDone || weekSkipped);
     const isCompletedGroup = !isCurrentWeek && (isPastWeek || weekDone || weekSkipped);
