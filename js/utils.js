@@ -104,6 +104,7 @@ const ICON_CHAT = svgIcon('<path d="M4 6 A1.5 1.5 0 0 1 5.5 4.5 H18.5 A1.5 1.5 0
 const ICON_CLOSE = svgIcon('<path d="M6 6 L18 18"/><path d="M18 6 L6 18"/>', 15);
 const ICON_REORDER = svgIcon('<path d="M8 4 L8 20"/><path d="M5 7 L8 4 L11 7"/><path d="M16 20 L16 4"/><path d="M13 17 L16 20 L19 17"/>');
 const ICON_CHECK = svgIcon('<path d="M5 12.5 L10 17.5 L19 6.5"/>');
+const ICON_SKIP = svgIcon('<path d="M5 5 L13 12 L5 19 Z"/><path d="M17 5 V19"/>');
 const ICON_BELL = svgIcon('<path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18.5 H4 Z"/><path d="M10 20.5 A2 2 0 0 0 14 20.5"/>');
 const ICON_BELL_OFF = svgIcon('<path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18.5 H4 Z"/><path d="M10 20.5 A2 2 0 0 0 14 20.5"/><path d="M4 4 L20 20"/>');
 const ICON_FLAG = svgIcon('<path d="M6 3 V21"/><path d="M6 4 H16 L13.5 7.5 L16 11 H6"/>');

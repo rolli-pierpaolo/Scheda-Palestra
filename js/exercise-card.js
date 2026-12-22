@@ -110,31 +110,9 @@ function renderExerciseJumpIndex(progress, accent){
   </div>`;
 }
 
-function renderExerciseActionBar(day, accent){
-  const w = state.currentWeek || 0;
-  const exi = activeExerciseIdx;
-  const ex = day && day.esercizi[exi];
-  if(!ex) return '';
-  const partner = findLinkedPartner(exi);
-  const partnerExi = partner ? partner.exi : null;
-  if(allExercisesClosed(day)){
-    return `<div class="exercise-action-bar" id="exerciseActionBar" style="--accent:${accent}"><button type="button" class="exercise-action-done exercise-action-full" onclick="openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK}<span>Completa giorno</span></button></div>`;
-  }
-  const weekDone = !!(ex.weekDone && ex.weekDone[w]);
-  const weekSkipped = !!(ex.weekSkipped && ex.weekSkipped[w]);
-  const skipCall = partnerExi!==null ? `toggleWeekSkipped(${exi},${w});toggleWeekSkipped(${partnerExi},${w})` : `toggleWeekSkipped(${exi},${w})`;
-  const doneCall = partnerExi!==null ? `toggleWeekDone(${exi},${w});toggleWeekDone(${partnerExi},${w})` : `toggleWeekDone(${exi},${w})`;
-  return `<div class="exercise-action-bar" id="exerciseActionBar" style="--accent:${accent}">
-    <button type="button" class="exercise-action-skip ${weekSkipped?'checked':''}" aria-pressed="${weekSkipped?'true':'false'}" onclick="${skipCall}" aria-label="Salta esercizio">⏭<span>Salta</span></button>
-    <button type="button" class="exercise-action-done ${weekDone?'checked':''}" aria-pressed="${weekDone?'true':'false'}" onclick="${doneCall}" aria-label="Completa esercizio">${ICON_CHECK}<span>Completa</span></button>
-  </div>`;
-}
-function syncExerciseActionBar(day, accent){
+function renderExerciseActionBar(){ return ''; }
+function syncExerciseActionBar(){
   document.getElementById('exerciseActionBar')?.remove();
-  if(!day) return;
-  const tpl = document.createElement('template');
-  tpl.innerHTML = renderExerciseActionBar(day, accent).trim();
-  if(tpl.content.firstElementChild) document.body.appendChild(tpl.content.firstElementChild);
 }
 function scrollToCurrentExerciseTop(){
   requestAnimationFrame(()=>{
@@ -310,7 +288,8 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
       <div class="ex-carousel-track" id="exCarouselTrack" style="transform:translateX(-${activeSlideIdx*100}%)">${slidesHtml}</div>
     </div>` : '';
 
-  main.innerHTML = renderWorkoutTimer() + workoutProgressHtml + dayExStripHtml + dayActionsHtml + switchTrainingDay + emptyState + carouselHtml;
+  const dayEndHtml = progress.total>0 && allExercisesClosed(day) ? `<div class="day-end-actions" style="--accent:${a.c}"><button type="button" class="day-end-complete" onclick="openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK}<span>Completa giorno</span></button></div>` : '';
+  main.innerHTML = renderWorkoutTimer() + workoutProgressHtml + dayExStripHtml + dayActionsHtml + switchTrainingDay + emptyState + carouselHtml + dayEndHtml;
   syncExerciseActionBar(progress.total>0 ? day : null, a.c);
   refreshAllSeriesFinishUI();
     autoGrowAllExNames();
@@ -816,7 +795,7 @@ function renderExerciseNote(ex, exi){
 function completedWeeksGroupKey(exi){
   return `completed-weeks_${activeDayIdx}_${exi}`;
 }
-function renderWeekSections(entries, groupKey, dayManagementHtml=''){
+function renderWeekSectionsParts(entries, groupKey, dayManagementHtml=''){
   const current = entries.filter(entry=>entry.group==='current').map(entry=>entry.html).join('');
   const completed = entries.filter(entry=>entry.group==='completed').map(entry=>entry.html).join('');
   const future = entries.filter(entry=>entry.group==='future').map(entry=>entry.html).join('');
@@ -825,8 +804,7 @@ function renderWeekSections(entries, groupKey, dayManagementHtml=''){
   const completedCollapsed = (groupKey in collapsedMap) ? !!collapsedMap[groupKey] : true;
   const completedTarget = Math.max(1, state.currentWeek || completedCount);
   const completedPercent = Math.min(100, Math.round((completedCount / completedTarget) * 100));
-  return `
-    <section class="week-section week-section-current" aria-label="Settimana corrente">${current}</section>
+  const rest = `
     ${completedCount ? `<section class="week-section week-section-completed" aria-label="Settimane concluse">
       <button type="button" class="week-group-toggle ${completedCollapsed?'collapsed':''}" aria-expanded="${completedCollapsed?'false':'true'}" onclick="toggleCompletedWeeks(this,'${groupKey}')">
         <span class="week-group-copy"><span>${ICON_CHECK} Settimane concluse <b>${completedCount}/${completedTarget}</b></span><i><em style="width:${completedPercent}%"></em></i></span><span class="chev">▾</span>
@@ -837,6 +815,11 @@ function renderWeekSections(entries, groupKey, dayManagementHtml=''){
     ${futureCount ? `<section class="week-section week-section-future" aria-label="Prossime settimane">
       <div class="week-section-label">PROSSIME SETTIMANE <b>${futureCount}</b></div>${future}
     </section>` : ''}`;
+  return {current:`<section class="week-section week-section-current" aria-label="Settimana corrente">${current}</section>`, rest};
+}
+function renderWeekSections(entries, groupKey, dayManagementHtml=''){
+  const parts = renderWeekSectionsParts(entries, groupKey, dayManagementHtml);
+  return parts.current + parts.rest;
 }
 function exerciseCard(ex, exi, accent, dayManagementHtml=''){
 
@@ -847,6 +830,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
   const recordAttr = record ? record.peso : 'null';
 
 
+  let currentActionsHtml = '';
   const weekEntries = weeks.map(w=>{
 
 
@@ -949,6 +933,38 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
 
 
 
+    const weekActionsHtml = `<div class="set-btns">
+
+
+
+        <div class="week-done-wrap">
+
+          <div class="week-status-col">
+            <button class="week-skip-btn ${weekSkipped?'checked':''}"
+            data-exi="${exi}" data-w="${w}"
+            aria-pressed="${weekSkipped?'true':'false'}"
+            ${isReadOnlyWeek?'disabled':''}
+            onclick="toggleWeekSkipped(${exi},${w})">
+            ${ICON_SKIP}
+            <span>Salta esercizio</span>
+            </button>
+          </div>
+
+          <div class="week-status-col">
+            <button class="week-done-btn ${weekDone?'checked':''}"
+            data-exi="${exi}" data-w="${w}"
+            aria-pressed="${weekDone?'true':'false'}"
+            ${isReadOnlyWeek?'disabled':''}
+            onclick="toggleWeekDone(${exi},${w})">
+            ${ICON_CHECK}
+            <span>Completa esercizio</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>`;
+    if(isCurrentWeek) currentActionsHtml = `<div class="exercise-outside-actions" style="--accent:${accent.c}">${weekActionsHtml}</div>`;
     return {group:isCurrentWeek?'current':isCompletedGroup?'completed':'future', html:`
 
     <div class="week-block ${isCurrentWeek?'current-week-block':''} ${isCompletedGroup?'completed-week-block':''} ${isFutureGroup?'future-week-block':''}" data-exi="${exi}" data-week="${w}">
@@ -989,7 +1005,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
 
 
 
-      <div class="week-body ${isCollapsed?'collapsed':''}" data-exi="${exi}" data-week="${w}">
+      <div class="week-body ${isCollapsed?'collapsed':''} ${String((ex.weekNote && ex.weekNote[w]) ?? '').trim()?'show-note':''}" data-exi="${exi}" data-week="${w}">
       ${renderWeekQuickSummary(exi,w,ex)}
       ${isCurrentWeek ? renderExerciseNote(ex,exi) : ''}
       <div class="week-note-wrap">
@@ -1046,37 +1062,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
 
 
 
-      <div class="set-btns">
-
-
-
-        <div class="week-done-wrap">
-
-          <div class="week-status-col">
-            <button class="week-skip-btn ${weekSkipped?'checked':''}"
-            data-exi="${exi}" data-w="${w}"
-            aria-pressed="${weekSkipped?'true':'false'}"
-            ${isReadOnlyWeek?'disabled':''}
-            onclick="toggleWeekSkipped(${exi},${w})">
-            ⏭
-            <span>Salta esercizio</span>
-            </button>
-          </div>
-
-          <div class="week-status-col">
-            <button class="week-done-btn ${weekDone?'checked':''}"
-            data-exi="${exi}" data-w="${w}"
-            aria-pressed="${weekDone?'true':'false'}"
-            ${isReadOnlyWeek?'disabled':''}
-            onclick="toggleWeekDone(${exi},${w})">
-            ${ICON_CHECK}
-            <span>Completa esercizio</span>
-            </button>
-          </div>
-
-        </div>
-
-      </div>
+      ${isCurrentWeek?'':weekActionsHtml}
 
 
 
@@ -1089,7 +1075,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
 
 
   });
-  const weeksHtml = renderWeekSections(weekEntries, completedWeeksGroupKey(exi), dayManagementHtml);
+  const weekParts = renderWeekSectionsParts(weekEntries, completedWeeksGroupKey(exi), dayManagementHtml);
 
 
 
@@ -1123,16 +1109,10 @@ ${renderExerciseCardHero(ex,exi,accent)}
 
 
 
-    <div class="weeks">
-
-    ${weeksHtml}
-
-    </div>
-
-
-
-
-  </div>`;
+    <div class="weeks">${weekParts.current}</div>
+  </div>
+  ${currentActionsHtml}
+  ${weekParts.rest.trim() ? `<div class="card weeks-rest-card" data-exi="${exi}" style="--accent:${accent.c}"><div class="weeks">${weekParts.rest}</div></div>` : ''}`;
 
 
 
@@ -1179,7 +1159,7 @@ function renderWeekQuickSummary(exi, w, ex, partnerExi){
   const content = editing
     ? `<textarea class="week-inline-meta schema" rows="1" oninput="autoGrowTextarea(this)" onchange="${pairUpdate('schema','this.value')}">${escapeHtml(ex.schema[w]??'')}</textarea><i>·</i><input class="week-inline-meta" value="${escapeAttr(ex.recupero[w]??'')}" onchange="${pairUpdate('recupero','this.value')}">`
     : `<span class="week-plan-schema">${escapeHtml(ex.schema[w] || 'Serie libere')}</span><span class="week-plan-recovery">Recupero: ${escapeHtml(ex.recupero[w] || 'libero')}</span>`;
-  return `<div class="week-quick-summary ${editing?'editing':''}"><div class="week-summary-metas">${content}${!editing&&w===state.currentWeek?`<div class="workout-quick-tools"><button type="button" class="rest-settings-trigger" onclick="configureWorkoutRest()">Timer e avvisi</button><button type="button" class="rest-settings-trigger" onclick="openExerciseHistory(${exi})">Storico esercizio</button></div>`:''}</div><button type="button" class="week-note-trigger" onclick="toggleWeekNote(this)" aria-label="Aggiungi nota alla settimana">Nota</button></div>`;
+  return `<div class="week-quick-summary ${editing?'editing':''}"><div class="week-summary-metas">${content}${!editing&&w===state.currentWeek?`<div class="workout-quick-tools"><button type="button" class="rest-settings-trigger" onclick="configureWorkoutRest()">Timer e avvisi</button><button type="button" class="rest-settings-trigger" onclick="openExerciseHistory(${exi})">Storico esercizio</button></div>`:''}</div></div>`;
 }
 
 function toggleWeek(btn, key, weekIdx){
@@ -2154,6 +2134,7 @@ function linkedExerciseCard(exA, exiA, exB, exiB, accent, dayManagementHtml=''){
   const typeLabel = exA.linkType === 'jumpset' ? 'Jump set' : 'Super set';
   const nWeeks = (exA.recupero && exA.recupero.length) || state.weeksPerBlock || 4;
   const weeks = Array.from({length:nWeeks}, (_,i)=>i);
+  let currentActionsHtml = '';
   const weekEntries = weeks.map(w=>{
     const wkey = activeDayIdx+"_"+exiA+"_"+w;
     const isCurrentWeek = w === state.currentWeek;
@@ -2191,6 +2172,34 @@ const isFutureWeek = w > state.currentWeek;
         </div>
       ${linkedMaxEntriesHtml(exA,exiA,exB,exiB,w,si)}${renderSeriesFinish(exiA,w,si,exiB)}</div>`;
     }
+    const weekActionsHtml = `<div class="set-btns">
+
+      <div class="week-done-wrap">
+
+        <div class="week-status-col">
+          <button class="week-skip-btn ${weekSkipped?'checked':''}"
+          data-exi="${exiA}" data-w="${w}"
+          aria-pressed="${weekSkipped?'true':'false'}"
+          onclick="toggleWeekSkipped(${exiA},${w});toggleWeekSkipped(${exiB},${w})">
+          ${ICON_SKIP}
+          <span>Salta esercizio</span>
+          </button>
+        </div>
+
+        <div class="week-status-col">
+          <button class="week-done-btn ${weekDone?'checked':''}"
+          data-exi="${exiA}" data-w="${w}"
+          aria-pressed="${weekDone?'true':'false'}"
+          onclick="toggleWeekDone(${exiA},${w});toggleWeekDone(${exiB},${w})">
+          ${ICON_CHECK}
+          <span>Completa esercizio</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>`;
+    if(isCurrentWeek) currentActionsHtml = `<div class="exercise-outside-actions" style="--accent:${accent.c}">${weekActionsHtml}</div>`;
     return {group:isCurrentWeek?'current':isCompletedGroup?'completed':'future', html:`
 
 <div class="week-block ${isCurrentWeek?'current-week-block':''} ${isCompletedGroup?'completed-week-block':''} ${isFutureGroup?'future-week-block':''}" data-exi="${exiA}" data-week="${w}">
@@ -2224,7 +2233,7 @@ const isFutureWeek = w > state.currentWeek;
   </button>
 
 
-  <div class="week-body ${isCollapsed?'collapsed':''}" data-exi="${exiA}" data-week="${w}">
+  <div class="week-body ${isCollapsed?'collapsed':''} ${String((exA.weekNote && exA.weekNote[w]) ?? '').trim()?'show-note':''}" data-exi="${exiA}" data-week="${w}">
     ${renderWeekQuickSummary(exiA,w,exA,exiB)}
     <div class="week-note-wrap">
     <input class="week-note"
@@ -2276,33 +2285,7 @@ const isFutureWeek = w > state.currentWeek;
       <button class="week-actions-btn" onclick="openExerciseContextMenu(${exiA}, '${escapeJs(exA.nome||'')}', ${w}, ${exiB})" aria-label="Opzioni esercizio">${ICON_MORE}<span>Opzioni esercizio</span></button>
     </div>
 
-    <div class="set-btns">
-
-      <div class="week-done-wrap">
-
-        <div class="week-status-col">
-          <button class="week-skip-btn ${weekSkipped?'checked':''}"
-          data-exi="${exiA}" data-w="${w}"
-          aria-pressed="${weekSkipped?'true':'false'}"
-          onclick="toggleWeekSkipped(${exiA},${w});toggleWeekSkipped(${exiB},${w})">
-          ⏭
-          <span>Salta esercizio</span>
-          </button>
-        </div>
-
-        <div class="week-status-col">
-          <button class="week-done-btn ${weekDone?'checked':''}"
-          data-exi="${exiA}" data-w="${w}"
-          aria-pressed="${weekDone?'true':'false'}"
-          onclick="toggleWeekDone(${exiA},${w});toggleWeekDone(${exiB},${w})">
-          ${ICON_CHECK}
-          <span>Completa esercizio</span>
-          </button>
-        </div>
-
-      </div>
-
-    </div>
+      ${isCurrentWeek?'':weekActionsHtml}
 
   </div>
 
@@ -2310,7 +2293,7 @@ const isFutureWeek = w > state.currentWeek;
 
 `};
   });
-  const weeksHtml = renderWeekSections(weekEntries, completedWeeksGroupKey(exiA), dayManagementHtml);
+  const weekParts = renderWeekSectionsParts(weekEntries, completedWeeksGroupKey(exiA), dayManagementHtml);
 
   const recordA = getRecordForExercise(exA.nome);
   const recordB = getRecordForExercise(exB.nome);
@@ -2330,7 +2313,9 @@ const isFutureWeek = w > state.currentWeek;
         <textarea class="ex-comment compact" placeholder="Note / tecnica (facoltativo)" onchange="updateComment(${exiB},this.value)">${escapeHtml(exB.commento??'')}</textarea>
       </div>
     </div>
-    <div class="weeks">${weeksHtml}</div>
-  </div>`;
+    <div class="weeks">${weekParts.current}</div>
+  </div>
+  ${currentActionsHtml}
+  ${weekParts.rest.trim() ? `<div class="card linked-group weeks-rest-card" data-exi="${exiA}" data-exi2="${exiB}" style="--accent:${accent.c}"><div class="weeks">${weekParts.rest}</div></div>` : ''}`;
 }
 

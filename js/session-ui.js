@@ -87,10 +87,10 @@ function restoreWorkoutView(){
   return saved;
 }
 function workoutViewScrollTop(view){
-  if(view!=='active'||!pendingWorkoutAnchor)return viewScrollPositions[view];
+  if(view!=='active'||!pendingWorkoutAnchor)return 0;
   const saved=pendingWorkoutAnchor;pendingWorkoutAnchor=null;
   const row=document.querySelectorAll('.ex-carousel-slide.current .set-series-group,.ex-carousel-slide.current .linked-set-group')[saved.series];
-  return row&&Number.isFinite(saved.offset)?Math.max(0,window.scrollY+row.getBoundingClientRect().top-Math.max(120,saved.offset)):viewScrollPositions.active;
+  return row&&Number.isFinite(saved.offset)?Math.max(0,window.scrollY+row.getBoundingClientRect().top-Math.max(120,saved.offset)):0;
 }
 let workoutViewTimer;
 window.addEventListener('scroll',()=>{

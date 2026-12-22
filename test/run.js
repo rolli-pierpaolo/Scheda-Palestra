@@ -1956,7 +1956,7 @@ test('riga vuota si elimina senza avviso per dati in altre serie, Max compilati 
   assert.strictEqual(ex.maxEntries[0][0].afterSet,0);
   assert.strictEqual(ex.maxEntries[0][0].rip,'12');
 });
-test('Home Allenamento e Progressi conservano posizioni indipendenti',()=>{
+test('cambio tab Home Allenamento e Progressi riparte in cima',()=>{
   const {window}=workoutInputFixture();
   window.gsap=undefined;
   window.document.getElementById('viewHome').style.display='none';
@@ -1966,10 +1966,10 @@ test('Home Allenamento e Progressi conservano posizioni indipendenti',()=>{
   window.scrollTo=options=>{y=options.top;};
   window.showView('home');assert.strictEqual(y,0);
   y=150;window.showView('hist');assert.strictEqual(y,0);
-  y=320;window.showView('active');assert.strictEqual(y,650);
-  window.showView('active');assert.strictEqual(y,650);
-  window.showView('home');assert.strictEqual(y,150);
-  window.showView('hist');assert.strictEqual(y,320);
+  y=320;window.showView('active');assert.strictEqual(y,0);
+  y=650;window.showView('active');assert.strictEqual(y,650,'stessa tab: nessuno spostamento');
+  window.showView('home');assert.strictEqual(y,0);
+  y=150;window.showView('hist');assert.strictEqual(y,0);
 });
 
 test('sheet esercizio ripristina focus e scorrimento con X, Escape e swipe',()=>{

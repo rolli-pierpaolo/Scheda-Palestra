@@ -352,7 +352,7 @@ body.training-focus .set-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr
 .card,.home-suggested-btn,.bottom-nav{border-radius:20px;}
 .card,.week-block,.modal-overlay .modal,.ex-context-sheet{box-shadow:0 8px 24px rgba(0,0,0,.28);}
 /* P7: topbar in vetro come la bottom nav */
-.topbar{background:rgba(13,13,13,.72)!important;border-bottom:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);}
+.topbar{background:#0D0F0E!important;border-bottom:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);}
 body.theme-light .topbar{border-bottom:1px solid rgba(38,53,39,.15)!important;}
 /* P8: liquid-metal attenuato in allenamento, pieno in Home */
 body.on-workout .viridis-liquid-page{opacity:.4;}
