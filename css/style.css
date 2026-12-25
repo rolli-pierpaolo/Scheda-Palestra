@@ -1917,3 +1917,32 @@ body.on-home .topbar:not(.topbar-scrolled) .topbar-copy{visibility:hidden;}
 .home-logo .viridis-logo-home-svg{width:min(190px,52vw);height:auto;display:block;margin:0 auto;overflow:visible;}
 .viridis-logo-word{font-family:var(--font-logo);font-size:30px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--text);margin-top:2px;}
 body.theme-light .viridis-logo-word{color:#15200c;}
+
+/* Numeri serie: una misura sola (40px) in ogni stato.
+   La regola anti-zoom iOS qui sopra (input:not(...):not(...), 16px) vinceva
+   per specificita' sulle regole .set-input: placeholder 40px, valore scritto 16px.
+   Selettore piu' specifico per peso/ripetizioni normali, Max e collegati. */
+body #viewActive input.set-input[type="text"],
+body.training-focus #viewActive input.set-input[type="text"],
+body.quick-keyboard-open #viewActive input.set-input[type="text"],
+body #viewActive input.set-input[type="text"]:focus{
+  font-size:40px!important;height:74px!important;min-height:74px!important;line-height:74px!important;
+  color:#777B77!important;-webkit-text-fill-color:#777B77!important;text-align:center!important;
+}
+body #viewActive input.set-input[type="text"]::placeholder{
+  font-size:40px!important;color:#777B77!important;-webkit-text-fill-color:#777B77!important;opacity:1!important;
+}
+body #viewActive input.set-input[type="text"]:focus::placeholder{
+  color:transparent!important;-webkit-text-fill-color:transparent!important;opacity:0!important;
+}
+/* Collegati: stessa altezza riquadro, stepper allineati ai 74px */
+body #viewActive .linked-set-group .kg-wrap,
+body #viewActive .linked-set-group .rip-wrap{min-height:74px!important;}
+body #viewActive .linked-set-group .stepper{height:74px!important;flex-basis:28px!important;width:28px!important;}
+/* Spazio per 2 cifre a 40px senza tagli: colonna peso piu' larga, stepper compatti */
+body #viewActive .set-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;}
+body #viewActive :is(.set-series-group,.linked-set-group) .stepper{flex-basis:24px!important;width:24px!important;height:74px!important;}
+body #viewActive :is(.set-series-group,.linked-set-group) .kg-unit{font-size:10px!important;padding:0!important;}
+body #viewActive input.set-input[type="text"]{padding:0!important;letter-spacing:-1px!important;min-width:0!important;}
+body #viewActive .linked-sub-row .kg-cell{flex:1.5 1 0!important;}
+body #viewActive .linked-sub-row .rip-cell{flex:1 1 0!important;}
