@@ -51,15 +51,23 @@ function computeWeeklyProgress(){
 
 function computeSuggestedDayIdx(){
 
+  const completed = new Set(state.completedTrainingDays || []);
+  const remaining = state.days.map((_,i)=>i).filter(i=>!completed.has(i));
+
   if(state.currentTrainingDayIdx !== null &&
-     state.currentTrainingDayIdx !== undefined){
+     state.currentTrainingDayIdx !== undefined &&
+     state.days[state.currentTrainingDayIdx] &&
+     (remaining.length === 0 || remaining.includes(state.currentTrainingDayIdx))){
     return state.currentTrainingDayIdx;
   }
 
 
   if(state.trainingQueue && state.trainingQueue.length > 0){
-    return state.trainingQueue[0];
+    const queued = state.trainingQueue.find(i=>remaining.includes(i));
+    if(queued !== undefined) return queued;
   }
+
+  if(remaining.length > 0) return remaining[0];
 
 
 
