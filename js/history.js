@@ -106,7 +106,7 @@ function prepareSettingsFinder(modal){
       const norm=t=>t.toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
       const sectionMatch=!query||norm(section.textContent).includes(query);
       let rowMatch=false;
-      if(panel) panel.querySelectorAll(':scope > label, :scope > button, :scope > .meta-row').forEach(row=>{
+      if(panel) panel.querySelectorAll('label, button, .meta-row').forEach(row=>{
         const showRow=!query||sectionMatch||norm(row.textContent).includes(query);
         row.hidden=!showRow; if(showRow&&query) rowMatch=true;
       });
