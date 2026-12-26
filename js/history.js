@@ -74,6 +74,7 @@ function openSettingsModal(){
   const modal = document.getElementById('settingsModal');
   prepareSettingsFinder(modal);
   modal.style.display = 'flex';
+  const b=modal.querySelector('.modal-body'); if(b) b.scrollTop=0;
 }
 function prepareSettingsFinder(modal){
   const body = modal?.querySelector('.modal-body');
@@ -102,8 +103,14 @@ function prepareSettingsFinder(modal){
     let visible=0;
     body.querySelectorAll(':scope > .hist-section-label').forEach(section=>{
       const panel=section.nextElementSibling?.classList.contains('hist-panel')?section.nextElementSibling:null;
-      const text=(section.textContent+' '+(panel?.textContent||'')).toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-      const show=!query||text.includes(query);
+      const norm=t=>t.toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      const sectionMatch=!query||norm(section.textContent).includes(query);
+      let rowMatch=false;
+      if(panel) panel.querySelectorAll(':scope > label, :scope > button, :scope > .meta-row').forEach(row=>{
+        const showRow=!query||sectionMatch||norm(row.textContent).includes(query);
+        row.hidden=!showRow; if(showRow&&query) rowMatch=true;
+      });
+      const show=!query||sectionMatch||rowMatch;
       section.hidden=!show;
       if(panel) panel.hidden=!show;
       if(show) visible++;
