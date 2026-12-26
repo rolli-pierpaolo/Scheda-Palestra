@@ -36,13 +36,13 @@ function initSync(){
       subscribeSyncRealtime();
       checkRemoteUpdateOnBoot();
     }
-    if(typeof renderAuthStatus === 'function') renderAuthStatus();
+    if(typeof renderAuthStatus === 'function') renderAuthStatus(); if(typeof updateWorkoutSaveStatus==='function') updateWorkoutSaveStatus();
   });
   supabaseClient.auth.onAuthStateChange((event, session) => {
     syncSession = session;
     if(event === 'SIGNED_IN') onSyncLogin();
     if(event === 'SIGNED_OUT') onSyncLogout();
-    if(typeof renderAuthStatus === 'function') renderAuthStatus();
+    if(typeof renderAuthStatus === 'function') renderAuthStatus(); if(typeof updateWorkoutSaveStatus==='function') updateWorkoutSaveStatus();
   });
 }
 

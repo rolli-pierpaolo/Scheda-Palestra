@@ -436,12 +436,13 @@ function isBlockComplete(){
 function closeBlockCompleteModal(){
   document.getElementById('blockCompleteModal').style.display = 'none';
 }
-function openBlockCompletionFlow(){
-  if(!isBlockComplete()){
-    archiveAndReset();
-    return;
-  }
-  openBlockCompleteModal();
+async function openBlockCompletionFlow(){
+  const choice = await ViridisOptionPicker({title:'Gestisci scheda', message:'Cosa vuoi fare con questa scheda?', cancelLabel:'Annulla', cancelValue:null, choices:[
+    {label:'Aggiungi settimane', value:'extend'},
+    {label:'Termina e archivia scheda', value:'archive'}
+  ]});
+  if(choice==='extend'){ openBlockCompleteModal(); askAddWeeksAfterBlock(); }
+  else if(choice==='archive'){ archiveAndReset(); }
 }
 function openBlockCompleteModal(){
   const modal = document.getElementById('blockCompleteModal');

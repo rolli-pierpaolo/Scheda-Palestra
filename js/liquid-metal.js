@@ -107,7 +107,7 @@
       return true;
     }
     function tick(time){
-      if(time-last<1/65) return;
+      if(time-last<1/24) return;
       elapsed+=Math.min(.06,Math.max(0,time-last));last=time;
       surfaces.forEach(draw);
     }

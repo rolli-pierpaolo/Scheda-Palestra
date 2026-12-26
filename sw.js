@@ -1,13 +1,12 @@
 // Prova la rete e usa la cache se il dispositivo e offline.
 
-const CACHE_NAME = 'logbook-cache-v172';
+const CACHE_NAME = 'logbook-cache-v173';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './viridis-logo-transparent.png',
   './fonts/oswald.woff2',
   './fonts/ibm-plex-sans.woff2',
   './fonts/orbitron.woff2',

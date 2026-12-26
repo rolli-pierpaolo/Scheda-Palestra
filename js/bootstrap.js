@@ -37,7 +37,7 @@
             }
           });
         });
-        function checkForUpdate(){ registration.update().catch(function(){}); }
+        var lastUpdateCheck=0; function checkForUpdate(){ var now=Date.now(); if(now-lastUpdateCheck<10*60*1000) return; lastUpdateCheck=now; registration.update().catch(function(){}); }
         window.addEventListener('focus', checkForUpdate);
         document.addEventListener('visibilitychange', function(){
           if(document.visibilityState === 'visible') checkForUpdate();
@@ -45,7 +45,8 @@
         setInterval(checkForUpdate, 15 * 60 * 1000);
       }).catch(function(){});
       navigator.serviceWorker.addEventListener('controllerchange', function(){
-        if(!updateBannerShown) showAppUpdateBanner();
+        if(applyingUpdate) return;
+        if(registration.waiting && !updateBannerShown) showAppUpdateBanner();
       });
     });
   }
