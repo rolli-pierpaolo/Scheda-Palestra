@@ -80,5 +80,6 @@ function renderAuthStatus(){
       ? ('Sincronizzato come ' + (syncSession.user.email||''))
       : 'Non sei collegato: i dati restano solo su questo dispositivo.';
   }
+  if(typeof updateWorkoutSaveStatus==='function') updateWorkoutSaveStatus();
   if(document.getElementById('authModal').style.display === 'flex') renderAuthModalBody();
 }
