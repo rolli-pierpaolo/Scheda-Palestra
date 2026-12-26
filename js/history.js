@@ -108,7 +108,7 @@ function prepareSettingsFinder(modal){
       let rowMatch=false;
       if(panel) panel.querySelectorAll('label, button, .meta-row').forEach(row=>{
         const showRow=!query||sectionMatch||norm(row.textContent).includes(query);
-        row.hidden=!showRow; if(showRow&&query) rowMatch=true;
+        row.hidden=!showRow; row.style.display=showRow?'':'none'; if(showRow&&query) rowMatch=true;
       });
       const show=!query||sectionMatch||rowMatch;
       section.hidden=!show;
