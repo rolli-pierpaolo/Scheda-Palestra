@@ -76,7 +76,7 @@ const ACHIEVEMENTS = [
   { id:'super_set', icon:ICON_LINK, title:'Combo esercizi', desc:'Hai collegato due esercizi in un super set o jump set.', check: () => achievCounters.linkCount >= 1 },
   { id:'collezionista', icon:ICON_BOOK, title:'Collezionista', desc:'Hai aggiunto un esercizio nuovo alla libreria.', check: () => (extraLists.esercizi||[]).length >= 1 },
   { id:'blocco_completato', icon:ICON_ARCHIVE, title:'Blocco completato', desc:'Hai archiviato un blocco di allenamento e ne hai iniziato uno nuovo.', check: () => Object.keys(getStorico()).length >= 1 },
-  { id:'zero_saltate', icon:ICON_TARGET, title:'Nessuna scusa', desc:'Hai completato un blocco senza saltare nessuna settimana.', check: () => { const has = (state.days||[]).some(d=>(d.esercizi||[]).some(ex=>(ex.weekDone||[]).some(Boolean))); return has && !anyWeekSkippedInActiveState(); } },
+  { id:'zero_saltate', icon:ICON_TARGET, title:'Nessuna scusa', desc:'Hai completato un blocco senza saltare nessuna settimana.', check: () => (state.completedWeeks||[]).length >= (state.weeksPerBlock||4) && !anyWeekSkippedInActiveState() },
   { id:'bentornato', icon:ICON_CYCLE, title:'Bentornato', desc:"Sei tornato ad allenarti dopo una pausa di almeno 10 giorni.", check: () => daysSinceLastGap() >= 10 },
 ];
 

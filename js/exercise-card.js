@@ -52,10 +52,10 @@ function renderWorkoutProgress(progress, activeExi, accent){
   if(!progress.total) return '';
   const current = progress.items.find(it=>it.exi===activeExi) || progress.items[0];
   const position = current ? current.pos : 1;
-  const percent = Math.round((position / progress.total) * 100);
+  const percent = Math.round((progress.done / progress.total) * 100);
   return `<section class="workout-progress" style="--accent:${accent}" aria-label="Avanzamento allenamento">
     <div class="workout-progress-copy"><span>Esercizio <b>${position}</b> di ${progress.total}</span><b>${percent}%</b></div>
-    <div class="workout-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${position}" aria-label="Esercizio ${position} di ${progress.total}"><span style="width:${percent}%"></span></div>
+    <div class="workout-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${progress.total}" aria-valuenow="${progress.done}" aria-label="Esercizio ${position} di ${progress.total}"><span style="width:${percent}%"></span></div>
   </section>`;
 }
 let lastCenteredExerciseKey='';
@@ -979,7 +979,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
       ${isCompletedGroup?'completed-week':''}
       ${isFutureGroup?'future-week':''}"
       style="background:${accent.d}"
-      ${isFutureGroup ? `ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+      ${isFutureGroup ? `onclick="ViridisToast('Settimana ${w+1}: si sblocca quando completi la settimana ${state.currentWeek+1}. Doppio tocco per sbirciare.')" ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
 
         <span>
@@ -1436,6 +1436,7 @@ function updateSet(exi, w, si, field, val, recordPeso, isDraft=false){
   if(!ex.sets) ex.sets=emptySetsArr((ex.recupero&&ex.recupero.length)||state.weeksPerBlock||4);
   if(!ex.sets[w]) ex.sets[w]=[];
   while(ex.sets[w].length<=si) ex.sets[w].push({peso:'',rip:''});
+  if(field==='peso'||field==='rip'){const n=parseFloat(String(val).replace(',','.'));const max=field==='peso'?1000:999;if(Number.isFinite(n)&&n>max)val=String(max);if(Number.isFinite(n)&&n<0)val='0';}
   ex.sets[w][si][field]=val;
   if(field==='rip'&&String(val??'').trim())recordExerciseDate(ex,w);
   if(field==='rip' && String(val||'').trim()!=='') markWorkoutStartedByRep();
@@ -1631,7 +1632,7 @@ function stepSet(exi, w, si, delta, btn){
   while(ex.sets[w].length<=si) ex.sets[w].push({peso:'',rip:''});
   let cur = parseFloat(String(ex.sets[w][si].peso).replace(',','.'));
   if(isNaN(cur)) cur = 0;
-  let next = Math.max(0, Math.round((cur+delta)*10)/10);
+  let next = Math.min(1000, Math.max(0, Math.round((cur+delta)*10)/10));
   const record = getRecordForExercise(ex.nome);
   ex.sets[w][si].peso = next;
   const input = btn.closest('.kg-wrap').querySelector('.set-input');
@@ -2213,7 +2214,7 @@ const isFutureWeek = w > state.currentWeek;
   ${isCompletedGroup?'completed-week':''}
   ${isFutureGroup?'future-week':''}"
   style="background:${accent.d}"
-  ${isFutureGroup ? `ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+  ${isFutureGroup ? `onclick="ViridisToast('Settimana ${w+1}: si sblocca quando completi la settimana ${state.currentWeek+1}. Doppio tocco per sbirciare.')" ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
     <span>
 

@@ -378,3 +378,13 @@ body.on-home .viridis-liquid-page{opacity:1;}
    ripetizioni e' piu' alta per il pulsante Confronta e centrandola la colonna
    peso scendeva). */
 .linked-sub-row{align-items:flex-start;}
+
+body.theme-light .modal-box{color:var(--text)}
+body.theme-light .modal-box .hist-panel{background:#F2F5EF;border-color:#CBD5C7;color:var(--text)}
+body.theme-light .modal-box :is(.hist-section-label,.footer-note,.settings-version,.meta-label){color:#40513E}
+body.theme-light .modal-box :is(.a11y-setting-row,.theme-setting-row){color:var(--text);border-color:#D3DCD0}
+body.theme-light .modal-box :is(.a11y-setting-row,.theme-setting-row) small{color:#536151}
+body.theme-light .modal-box .meta-input{background:#fff;border-color:#C5CFC2;color:var(--text)}
+body.theme-light .modal-box .add-ex{background:#EAF0E6;border-color:#B9C9B4;color:#2E4A24}
+body.theme-light .settings-menu-search{background:#fff;border-color:#C5CFC2;color:#536151}
+body.theme-light .settings-menu-search input{color:var(--text)}

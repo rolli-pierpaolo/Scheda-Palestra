@@ -1061,7 +1061,7 @@ test('Workout UI: progresso, card unica, serie leggibili e azione primaria resta
   window.updateWorkoutTopbarTitle();
   assert.strictEqual(window.document.getElementById('viewActive').style.getPropertyValue('--accent'), '#FF3D7F', 'la superficie Allenamento deve riusare l accento dinamico gia associato al giorno');
   assert.match(window.document.querySelector('.workout-progress').textContent, /Esercizio\s*1\s*di\s*2/, 'il progresso deve riferirsi alla slide attiva');
-  assert.strictEqual(window.document.querySelector('.workout-progress-track span').style.width, '50%', 'la barra deve usare la posizione dell esercizio corrente');
+  assert.strictEqual(window.document.querySelector('.workout-progress-track span').style.width, '0%', 'la barra deve usare gli esercizi completati, non la posizione');
   assert.strictEqual(window.document.querySelector('.topbar-subtitle').textContent, 'Workout 19 · Settimana 2', 'la testata deve usare giorno, titolo della scheda e settimana reale');
   assert.ok(window.document.querySelector('.exercise-card-hero'), 'il nome esercizio deve vivere nella card principale');
   assert.ok(window.document.querySelector('.set-columns-labels').textContent.includes('PESO (kg)'), 'kg deve essere sempre esplicitato sopra il campo');
@@ -1283,7 +1283,11 @@ test('ripetizioni salvate a ogni tasto prima di Fine, senza confermare la prima 
   assert.strictEqual(confirmations,0);
   ex.sets[0][2].peso='40';
   window.completeSeriesUI(0,0,2,null);
-  assert.strictEqual(confirmations,1);
+  assert.strictEqual(confirmations,0,'ultima serie da sola non chiude la settimana');
+  ex.sets[0][0]={peso:'40',rip:'10'};ex.sets[0][1]={peso:'40',rip:'10'};
+  window.completeSeriesUI(0,0,0,null);window.completeSeriesUI(0,0,1,null);
+  window.completeSeriesUI(0,0,2,null);
+  assert.strictEqual(confirmations,1,'tutte le serie completate: domanda settimana');
 });
 test('ridisegnare la card prima di Fine non cancella peso o ripetizioni',()=>{
   const {window}=workoutInputFixture();
@@ -1766,8 +1770,10 @@ test('spunta serie conferma il campo e chiude la tastiera',async()=>{
 
 test('conferma finale solo alla spunta e dopo i Max compilati',()=>{
   const {window,ex}=workoutInputFixture();
+  ex.sets[0][0]={peso:'40',rip:'10'};ex.sets[0][1]={peso:'40',rip:'10'};
   ex.sets[0][2]={peso:'40',rip:''};
   ex.maxEntries=[[{afterSet:2,peso:'30',rip:''}],[]];
+  window.completeSeriesUI(0,0,0,null);window.completeSeriesUI(0,0,1,null);
   window.updateSet(0,0,2,'rip','10');
   assert.strictEqual(window.__bridge.weekDoneConfirmTarget,null);
   window.completeSeriesUI(0,0,2,null);

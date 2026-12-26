@@ -1,5 +1,6 @@
 function exportBackup(){
   const json = JSON.stringify(buildBackupPayload());
+  downloadBackupFile(json, 'scheda-wo-backup.json');
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(json).then(()=>{
       ViridisToast("Backup copiato negli appunti! Incollalo subito in una Nota, Mail o messaggio per conservarlo.");

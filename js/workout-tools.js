@@ -162,7 +162,8 @@ function completeSeriesUI(exi,w,si,partnerExi,button){
   refreshCurrentSeriesFocus();
   const indexes=Number.isInteger(partnerExi)?[exi,partnerExi]:[exi];
   const lastSeries=Math.max(...indexes.map(index=>state.days[activeDayIdx].esercizi[index].sets?.[w]?.length||0))-1;
-  if(newlyFinished&&si===lastSeries&&!(ex.weekDone&&ex.weekDone[w])){
+  const allSeriesFinished=indexes.every(index=>{const sets=state.days[activeDayIdx].esercizi[index].sets?.[w]||[];return sets.length>0&&sets.every((_,i)=>seriesUIFinished(seriesUIEntries(index,w,i)));});
+  if(newlyFinished&&allSeriesFinished&&!(ex.weekDone&&ex.weekDone[w])){
     requestWeekDoneConfirm(exi,w,ex.nome);
   }
 }
