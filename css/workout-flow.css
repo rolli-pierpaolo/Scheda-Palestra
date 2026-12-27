@@ -219,3 +219,24 @@ body #viewActive .flow-set.current.has-max .flow-fields input.set-input.flow-inp
 body #viewActive .flow-set.current .max-attempt-field input.set-input.max-input[type="text"]{height:54px!important;min-height:54px!important;line-height:54px!important}
 .flow-set.current .max-entry-box{gap:10px;padding-top:10px}
 .flow-set.current.has-max{gap:9px}
+
+/* Riga nota esercizio in esecuzione */
+.flow-note-row{flex:none;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;border:1px dashed var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;text-align:left;touch-action:manipulation}
+.flow-note-row.has-note{border-style:solid;border-color:var(--accent,var(--green));color:var(--text)}
+.flow-note-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-note-chev{flex:none;color:var(--muted);font-size:16px}
+.flow-note-name{font-family:var(--font-display);text-transform:uppercase;margin-bottom:6px}
+section.flow-exec.sets-many .flow-note-row{padding:6px 12px}
+
+.flow-note-sec{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:left}
+.flow-note-sec b{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.flow-note-sec.coach{border-color:var(--accent,var(--green))}
+.flow-note-sec.coach b{color:var(--accent,var(--green))}
+.flow-note-sec p{margin:4px 0 0;font-size:15px;line-height:1.4;white-space:pre-wrap}
+/* Con riga note presente, card Max più compatta: Completa serie intero */
+section.flow-exec:has(.flow-note-row) .flow-set.current.has-max .flow-fields input.set-input.flow-input{font-size:34px!important}
+section.flow-exec:has(.flow-note-row) .flow-set.current.has-max{gap:6px;padding:10px 12px}
+section.flow-exec:has(.flow-note-row) .flow-set.small{height:34px;flex-basis:34px}
+section.flow-exec:has(.flow-note-row) .flow-ex-meta span{padding:5px 4px}
+section.flow-exec:has(.flow-note-row) .flow-complete{padding:11px}
+section.flow-exec:has(.flow-note-row){gap:6px}

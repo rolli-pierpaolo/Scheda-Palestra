@@ -148,7 +148,7 @@ function flowOverviewHtml(day,a){
     const delHtml = flowDeleteBlock===bi ? `<span class="flow-ov-del">${block.map(i=>`<button type="button" class="flow-del-btn" onclick="event.stopPropagation();flowDeleteExercise(${i})" aria-label="Elimina ${escapeAttr(day.esercizi[i].nome||'esercizio')}">🗑 Elimina${linked?' '+escapeHtml(day.esercizi[i].nome||''):''}</button>`).join('')}</span>` : `<span class="flow-ov-status">${stLabel}</span>`;
     return `<div class="flow-ov-row ${st} ${flowDeleteBlock===bi?'deleting':''}" role="button" tabindex="0" data-flow-block="${bi}" onclick="flowRowTap(${block[0]})" aria-label="Apri ${escapeAttr(day.esercizi[block[0]].nome||'esercizio')}">
       <span class="flow-ov-pos">${String(bi+1).padStart(2,'0')}</span>
-      <span class="flow-ov-main"><b>${names}</b><small>${linked?escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))+' · ':''}${nSets} serie · reps per serie</small></span>
+      <span class="flow-ov-main"><b>${names}</b><small>${linked?escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))+' · ':''}${nSets} serie · reps per serie${block.some(i=>String(day.esercizi[i].commento||'').trim()||String(day.esercizi[i].notaPersonale||'').trim()||String(day.esercizi[i].descrizione||day.esercizi[i].tecnica||'').trim()||String((day.esercizi[i].weekNote&&day.esercizi[i].weekNote[w])||'').trim())?' · 📝 nota':''}</small></span>
       ${delHtml}</div>`;
   }).join('');
   // "Completa giorno" solo nella settimana attuale e se il giorno non è
@@ -240,6 +240,7 @@ function flowExecHtml(day,a){
     <h2 class="flow-ex-title">${title}</h2>
     ${linked?`<p class="flow-ex-sub">${escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))} · alterna A1 → B1 → A2 → B2</p>`:''}
     <div class="flow-ex-meta"><span><b>${seq.length}</b> SERIE</span><span><b>${doneCount}/${seq.length}</b> FATTE</span></div>
+    ${flowNoteRow(day,block,w)}
     <div class="flow-sets">${items}</div>
     ${allDone?`<div class="flow-all-done">✓ Tutte le serie fatte</div>`:''}
     <div class="flow-ex-actions">
@@ -252,6 +253,68 @@ function flowExecHtml(day,a){
     </footer></section>`;
 }
 
+// Note dentro esercizio, tre tipi:
+// 1) Spiegazione/tecnica del coach: campo descrizione/tecnica se presente
+//    nei dati (oggi non importato da MoveCare: UI pronta, niente testi inventati)
+// 2) Nota coach (ex.commento, es. "1 sec fermo", "SPARARLE!!!"): visibile subito
+// 3) Nota personale (ex.notaPersonale): sua, modificabile e salvata
+// Più nota settimana (ex.weekNote[w]) già esistente.
+function flowExNotes(ex,w){
+  return {
+    descrizione:String(ex.descrizione||ex.tecnica||'').trim(),
+    coach:String(ex.commento||'').trim(),
+    personale:String(ex.notaPersonale||'').trim(),
+    settimana:String((ex.weekNote&&ex.weekNote[w])||'').trim()
+  };
+}
+function flowNoteRow(day,block,w){
+  const all=block.map(i=>flowExNotes(day.esercizi[i],w));
+  const coach=all.map(n=>n.coach).filter(Boolean).join(' | ');
+  const pers=all.map(n=>n.personale).filter(Boolean).join(' | ');
+  const sett=all.map(n=>n.settimana).filter(Boolean).join(' | ');
+  const hasDesc=all.some(n=>n.descrizione);
+  const parts=[];
+  if(coach) parts.push('🏋️ Coach: '+coach);
+  if(sett) parts.push('Sett. '+(w+1)+': '+sett);
+  if(pers) parts.push('📝 '+pers);
+  if(hasDesc) parts.push('📖 Tecnica');
+  const has=parts.length>0;
+  return `<button type="button" class="flow-note-row${has?' has-note':''}" onclick="flowOpenNote(${block[0]},${w}${block.length>1?','+block[1]:''})" aria-label="${has?'Note esercizio, tocca per leggere e modificare':'Aggiungi nota personale'}"><span class="flow-note-txt">${has?escapeHtml(parts.join(' · ')):'📝 Aggiungi nota personale'}</span><span class="flow-note-chev">›</span></button>`;
+}
+function flowOpenNote(exi,w,partnerExi){
+  flowCloseNote();
+  const day=state.days[activeDayIdx]; if(!day) return;
+  const idxs=[exi]; if(typeof partnerExi==='number') idxs.push(partnerExi);
+  const blocks=idxs.map(i=>{const ex=day.esercizi[i]; if(!ex) return '';
+    const n=flowExNotes(ex,w);
+    return `<div class="flow-edit-block">
+      ${idxs.length>1?`<div class="flow-note-name">${escapeHtml(ex.nome||'Esercizio')}</div>`:''}
+      ${n.descrizione?`<div class="flow-note-sec"><b>📖 Spiegazione del coach</b><p>${escapeHtml(n.descrizione)}</p></div>`:''}
+      ${n.coach?`<div class="flow-note-sec coach"><b>🏋️ Nota del coach</b><p>${escapeHtml(n.coach)}</p></div>`:''}
+      <label class="flow-edit-label">📝 Nota personale<textarea class="flow-edit-input" rows="2" placeholder="Le tue note su questo esercizio…" aria-label="Nota personale" onchange="flowUpdatePersonalNote(${i},this.value)">${escapeHtml(ex.notaPersonale||'')}</textarea></label>
+      <label class="flow-edit-label">Nota settimana ${w+1}<textarea class="flow-edit-input" rows="2" placeholder="Nota per questa settimana (facoltativo)" aria-label="Nota settimana ${w+1}" onchange="updateWeekNote(${i},${w},this.value)">${escapeHtml((ex.weekNote&&ex.weekNote[w])||'')}</textarea></label>
+    </div>`;}).join('');
+  const el=document.createElement('div');
+  el.id='flowNoteSheet'; el.className='modal-overlay ex-context-overlay';
+  el.onclick=e=>{ if(e.target===el) flowCloseNote(); };
+  el.innerHTML=`<div class="ex-context-sheet" role="dialog" aria-modal="true" aria-labelledby="flowNoteTitle" tabindex="-1">
+    <div class="ex-sheet-grip" aria-hidden="true"><span></span></div>
+    <div class="ex-sheet-header"><div class="ex-context-title" id="flowNoteTitle">Note esercizio</div><button type="button" class="ex-sheet-close" aria-label="Chiudi note" onclick="flowCloseNote()">${ICON_CLOSE}</button></div>
+    <div class="ex-sheet-content">${blocks}
+    <button type="button" class="flow-edit-done" onclick="flowCloseNote()">✓ Fatto</button></div></div>`;
+  document.body.appendChild(el);
+  el.sheetCleanup=bindViridisSheet(el,el.querySelector('.ex-context-sheet'),flowCloseNote);
+  vibrate(20);
+}
+function flowUpdatePersonalNote(exi,val){
+  state.days[activeDayIdx].esercizi[exi].notaPersonale=val;
+  saveState();
+}
+function flowCloseNote(){
+  const el=document.getElementById('flowNoteSheet');
+  if(el){ el.sheetCleanup?.(); el.remove(); }
+  if(flowScreen==='exec') renderActive();
+}
 // Matita in esecuzione: apre subito la modifica di nome e serie/ripetizioni
 // obiettivo. Tutte le altre impostazioni stanno nei tre puntini accanto
 // (openExerciseContextMenu: serie Max, unisci, storico, dischi, condividi, elimina).
