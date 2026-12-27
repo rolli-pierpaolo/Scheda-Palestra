@@ -46,7 +46,8 @@ function renderDayExerciseStrip(progress, accent, activeExi){
     const status=it.isDone?'completato':isCurrent?'selezionato':'da fare';
     return `<button class="${cls}" style="--accent:${accent}" onpointerdown="startExerciseStripGesture(event)" onpointermove="trackExerciseStripGesture(event)" onpointerup="endExerciseStripGesture()" onclick="activateExerciseChip(${it.exi})" aria-current="${isCurrent?'step':'false'}" aria-label="Esercizio ${it.pos}: ${escapeAttr(ex.nome||'senza nome')}, ${status}"><span class="day-ex-chip-pos">${it.pos}</span><span class="day-ex-chip-name">${escapeHtml(ex.nome||'Esercizio')}</span></button>`;
   }).join('');
-  return `<div class="day-ex-strip" id="dayExStrip">${chips}<button type="button" class="day-add-exercise" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button><button type="button" class="day-complete-exercise" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button></div>`;
+  const dayAlreadyCompleted = (state.completedTrainingDays||[]).includes(activeDayIdx);
+  return `<div class="day-ex-strip" id="dayExStrip">${chips}<button type="button" class="day-add-exercise" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button>${dayAlreadyCompleted?'':`<button type="button" class="day-complete-exercise" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button>`}</div>`;
 }
 function renderWorkoutProgress(progress, activeExi, accent){
   if(!progress.total) return '';
@@ -288,7 +289,7 @@ onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">
       <div class="ex-carousel-track" id="exCarouselTrack" style="transform:translateX(-${activeSlideIdx*100}%)">${slidesHtml}</div>
     </div>` : '';
 
-  const dayEndHtml = progress.total>0 && allExercisesClosed(day) ? `<div class="day-end-actions" style="--accent:${a.c}"><button type="button" class="day-end-complete" onclick="openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK}<span>Completa giorno</span></button></div>` : '';
+  const dayEndHtml = progress.total>0 && allExercisesClosed(day) && !(state.completedTrainingDays||[]).includes(activeDayIdx) ? `<div class="day-end-actions" style="--accent:${a.c}"><button type="button" class="day-end-complete" onclick="openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK}<span>Completa giorno</span></button></div>` : '';
   main.innerHTML = renderWorkoutTimer() + workoutProgressHtml + dayExStripHtml + dayActionsHtml + switchTrainingDay + emptyState + carouselHtml + dayEndHtml;
   syncExerciseActionBar(progress.total>0 ? day : null, a.c);
   refreshAllSeriesFinishUI();

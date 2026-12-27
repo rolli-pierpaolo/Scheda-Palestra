@@ -150,6 +150,13 @@ function flowOverviewHtml(day,a){
       <span class="flow-ov-main"><b>${names}</b><small>${linked?escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))+' · ':''}${nSets} serie · reps per serie</small></span>
       ${delHtml}</div>`;
   }).join('');
+  // "Completa giorno" solo nella settimana attuale e se il giorno non è
+  // già completato: nelle settimane passate/future è solo consultazione
+  // (o modifica), il pulsante non deve esserci.
+  const dayCompleted = (progress.total>0 && progress.done>=progress.total) || (w===curW && (state.completedTrainingDays||[]).includes(activeDayIdx));
+  const footHtml = (w===curW && !dayCompleted)
+    ? `<button type="button" class="flow-primary" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button>`
+    : `<div class="flow-ov-state" role="status">${dayCompleted?'✓ Giorno completato':(w<curW?'Settimana passata · consultazione':'Settimana futura · modifiche')}</div>`;
   const suggestedIdx=computeSuggestedDayIdx();
   const switchHtml=activeDayIdx!==suggestedIdx?`<button class="switch-training-pill" onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">${ICON_WARNING} Previsto: ${escapeHtml(state.days[suggestedIdx].name)} — tocca per fare ${escapeHtml(day.name)} oggi</button>`:'';
   return `<section class="flow-overview" style="--accent:${a.c}">
@@ -161,9 +168,7 @@ function flowOverviewHtml(day,a){
     <div class="flow-ov-track"><span style="width:${progress.total?Math.round(progress.done/progress.total*100):0}%"></span></div>
     ${switchHtml}
     <div class="flow-ov-list">${rows}</div>
-    <footer class="flow-ov-foot">
-      <button type="button" class="flow-primary" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button>
-    </footer></section>`;
+    <footer class="flow-ov-foot">${footHtml}</footer></section>`;
 }
 function flowExecHtml(day,a){
   const w=flowWeekIdx(), blocks=computeExerciseBlocks(day);

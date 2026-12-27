@@ -25,6 +25,7 @@ section.flow-exec{height:calc(100dvh - 20px - env(safe-area-inset-top));padding-
 .flow-ov-foot,.flow-ex-nav{display:flex;gap:8px;flex:none}
 .flow-ov-foot button,.flow-ex-nav button,.flow-ex-actions button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:12px 6px;font:inherit;font-weight:700;font-size:13px}
 .flow-ov-foot .flow-primary,.flow-ex-nav .flow-primary{background:var(--accent,var(--green));color:#0D0D0D;border-color:transparent}
+.flow-ov-state{flex:1;text-align:center;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:13px;padding:12px 6px;font-weight:700;font-size:13px}
 .flow-ex-nav button:disabled{opacity:.35}
 .flow-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:50%;width:42px;height:42px;padding:0;font:inherit;font-size:21px;font-weight:800;line-height:1;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .flow-ex-head>span{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;text-align:right}
