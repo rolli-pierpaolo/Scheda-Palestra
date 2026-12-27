@@ -1322,6 +1322,8 @@ function openDayManagementMenu(){
       <div class="ex-sheet-grip" aria-hidden="true"><span></span></div>
       <div class="ex-sheet-header"><div><div class="ex-context-title" id="dayManagementTitle">${escapeHtml(day.name||'Giornata')}</div><div class="day-menu-sub">Settimana ${(state.currentWeek||0)+1} · ${progress.done}/${progress.total} esercizi completati</div></div><button class="ex-sheet-close" type="button" onclick="closeDayManagementMenu()" aria-label="Chiudi opzioni giornata">${ICON_CLOSE}</button></div>
       <div class="ex-sheet-content">
+      <div class="ex-context-group-label">Scheda</div>
+      <button class="ex-context-action" onclick="closeDayManagementMenu();openDaysModal()"><span class="day-menu-ico">✎</span><span class="day-menu-copy"><b>Giorni e colori</b><small>Modifica giorni, nomi e colori del mese</small></span><span class="ex-context-action-chevron">›</span></button>
       <div class="ex-context-group-label">Organizza</div>
       <button class="ex-context-action day-menu-add" onclick="closeDayManagementMenu();addExercise(${activeDayIdx})"><span class="day-menu-ico">+</span><span class="day-menu-copy"><b>Aggiungi esercizio</b><small>Nuovo esercizio in questa giornata</small></span><span class="ex-context-action-chevron">›</span></button>
       ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()"><span class="day-menu-ico">${ICON_REORDER}</span><span class="day-menu-copy"><b>Riordina esercizi</b><small>Cambia l'ordine della giornata</small></span><span class="ex-context-action-chevron">›</span></button>`:''}
