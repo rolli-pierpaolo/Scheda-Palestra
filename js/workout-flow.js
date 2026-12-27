@@ -155,7 +155,7 @@ function flowOverviewHtml(day,a){
   return `<section class="flow-overview" style="--accent:${a.c}">
     <header class="flow-ov-head">
       <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1}${w<curW?' · passata':w>curW?' · futura · modifiche':''} · ${progress.done}/${progress.total} esercizi completati</p></div>
-      <button type="button" class="flow-icon-btn" onclick="openDayManagementMenu()" aria-label="Opzioni giornata">⋯</button>
+      <span class="flow-head-btns"><button type="button" class="flow-edit-days-btn" onclick="openDaysModal()">✎ Giorni e colori</button><button type="button" class="flow-icon-btn" onclick="openDayManagementMenu()" aria-label="Opzioni giornata">⋯</button></span>
     </header>
     ${weekSel}
     <div class="flow-ov-track"><span style="width:${progress.total?Math.round(progress.done/progress.total*100):0}%"></span></div>

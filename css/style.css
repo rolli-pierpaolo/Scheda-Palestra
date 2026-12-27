@@ -2000,3 +2000,59 @@ body.theme-light .home-logo .viridis-logo-home-svg{filter:drop-shadow(0 1px 3px 
 .dcp-actions .dcp-confirm{color:#0D0D0D;border-color:transparent;}
 body.theme-light .day-color-picker{background:rgba(249,251,247,.96);color:#1B241B;}
 body.theme-light .dcp-wheel{box-shadow:inset 0 0 0 10px rgba(249,251,247,.6),0 10px 28px rgba(0,0,0,.25);}
+
+/* Progressi pulito v1.202: solo storico, leggibile fino in fondo */
+#viewHist{padding:12px 0 calc(120px + env(safe-area-inset-bottom));}
+#viewHist .exercise-history-panel{margin:0 12px;padding:16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(14,16,14,.93);color:#F2F4F2;}
+#viewHist .exercise-history-panel h2{font-size:20px;margin:0 0 6px;}
+#viewHist .exercise-history-panel>p{color:#C9CFC9;font-size:14px;line-height:1.45;margin:0;}
+#viewHist .exercise-history-panel label{color:#E6EAE6;font-size:14px;margin:14px 0 8px;}
+#viewHist .exercise-history-suggestions{max-height:none;overflow:visible;}
+#viewHist .exercise-history-choice{min-height:46px;background:#1D201D;border-color:rgba(255,255,255,.16);color:#F2F4F2;font-size:15px;font-weight:700;}
+#viewHist .hist-section-label{padding:22px 16px 8px;color:#D8DDD8;font-size:13px;}
+.progress-clean-panel{margin:0 12px;padding:6px 16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(14,16,14,.93);color:#F2F4F2;}
+.workout-history-row{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);}
+.workout-history-row:last-child{border-bottom:0;}
+.workout-history-row b{display:block;font-size:16px;color:#fff;}
+.workout-history-row small{display:block;margin-top:3px;color:#C9CFC9;font-size:13.5px;line-height:1.45;}
+.workout-history-detail{color:#AEB6AE !important;}
+#viewHist .hist-chip{background:#222622;border-color:rgba(255,255,255,.18);color:#F2F4F2;font-size:13.5px;}
+#viewHist .hist-card{background:#1D201D;border:1px solid rgba(255,255,255,.12);}
+#viewHist .hist-week{color:#C9CFC9;font-size:13.5px;line-height:1.6;}
+#viewHist .hist-set{background:#0B0D0B;color:#fff;font-size:13.5px;padding:4px 8px;}
+#viewHist .schema-line{color:#C9CFC9;font-size:13px;}
+.progress-altro{margin:22px 12px 0;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(14,16,14,.93);color:#F2F4F2;}
+.progress-altro summary{min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:800;font-size:15px;cursor:pointer;list-style:none;}
+.progress-altro .hist-panel{margin:0;padding:0 12px 14px;display:grid;gap:8px;}
+.progress-altro .add-ex{min-height:46px;justify-content:flex-start;text-align:left;font-size:14px;}
+.progress-end-note{color:#C9CFC9;font-size:13.5px;padding:22px 20px 6px;}
+.exercise-history-trend{margin:14px 0;padding:14px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#191C19;}
+.exercise-history-trend h4{margin:0 0 8px;font-size:14px;color:#fff;}
+.exercise-history-trend-row{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;}
+.exercise-history-trend-row span{color:#C9CFC9;flex:1;}
+.exercise-history-trend-row b{color:#fff;font-size:15px;white-space:nowrap;}
+.exercise-history-trend-row small{color:#9FE870;font-weight:800;min-width:64px;text-align:right;}
+#viewHist .exercise-history-session{background:#191C19;border-color:rgba(255,255,255,.14);color:#F2F4F2;}
+#viewHist .exercise-history-session p,#viewHist .exercise-history-session small,#viewHist .exercise-history-note{color:#C9CFC9;}
+#viewHist .exercise-history-overview{background:#191C19;border-color:rgba(255,255,255,.14);}
+#viewHist .exercise-history-overview small{color:#C9CFC9;}
+body.theme-light #viewHist .exercise-history-panel,body.theme-light .progress-clean-panel,body.theme-light .progress-altro{background:rgba(255,255,255,.96);color:#1B241B;border-color:rgba(24,32,24,.16);}
+body.theme-light #viewHist .exercise-history-panel>p,body.theme-light .workout-history-row small,body.theme-light #viewHist .hist-week{color:#3E4A3E;}
+body.theme-light .workout-history-row b,body.theme-light #viewHist .exercise-history-panel h2{color:#142014;}
+#viewHist{position:relative;z-index:1;}
+.progress-altro .add-ex{border:1px solid rgba(255,255,255,.2);background:#222622;color:#F2F4F2;}
+.progress-altro .tool-btn-featured{color:#B8F07A;}
+/* v1.202: sezione chiara Modifica scheda · Giorni e colori */
+.home-days-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-days-head .home-days-label{margin-bottom:9px}
+.home-edit-days-btn{border:1px solid var(--line);background:rgba(20,22,20,.55);color:var(--text);border-radius:99px;padding:6px 9px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap;margin-bottom:9px}
+.days-intro{margin:0 0 10px;color:#C9CFC9;font-size:13px;line-height:1.45}
+#daysModal .days-card{border:1px solid color-mix(in srgb,var(--accent,var(--green)) 45%,transparent);border-radius:14px;padding:9px 10px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+#daysModal .days-label{display:flex;flex-direction:column;gap:2px}
+#daysModal .days-label small{font-size:10px;font-weight:700;text-transform:none;letter-spacing:0;color:#9AA39A}
+#daysModal .day-color-input{width:auto;min-width:64px;height:44px;border-radius:12px;display:grid;place-items:center}
+#daysModal .day-color-input span{font-size:11px;font-weight:900;color:#0D0D0D;background:rgba(255,255,255,.75);border-radius:99px;padding:2px 7px}
+body.theme-light .days-intro{color:#43503F}
+body.theme-light .home-edit-days-btn{background:rgba(255,255,255,.65)}
+.home-days-head{flex-wrap:wrap}
+.home-days-head .home-days-label{white-space:nowrap}

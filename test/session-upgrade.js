@@ -229,7 +229,7 @@ test('durata salvata una sola volta e legata al giorno corretto',w=>{
   assert.equal(w.finishTimedWorkout(1),null);assert(w.activeWorkoutTimer());
   const result=w.finishTimedWorkout(0);assert(result.durationMs>=125000);assert(!w.activeWorkoutTimer());
   w.finishTimedWorkout(0);assert.equal(w.__bridge.state.workoutDurations.length,1);
-  w.renderProgressOverview();assert(w.document.querySelector('.workout-duration-history').textContent.includes('02:05'));
+  w.renderProgressOverview();assert(!w.document.querySelector('.workout-duration-history'),'durate fuori dal Progressi pulito');assert(w.__bridge.state.workoutDurations[0].durationMs>=125000);
   assert(w.validateBackup(w.buildBackupPayload()).valid);
 });
 test('fine esercizi salva durata prima del cambio settimana senza modificare serie',w=>{

@@ -465,7 +465,7 @@ const total = weekly.total;
     ${suggestedHtml}
     <div class="home-middle-row">
       <div class="home-days-col">
-        <div class="home-days-label">I tuoi giorni</div>
+        <div class="home-days-head"><div class="home-days-label">I tuoi giorni</div><button type="button" class="home-edit-days-btn" onclick="openDaysModal()">✎ Giorni e colori</button></div>
         <div class="home-days-grid">${dayButtons}</div>
       </div>
       <div class="home-muscle-slot">${safeMuscleMap(progressAccent)}</div>

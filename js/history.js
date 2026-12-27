@@ -2,13 +2,7 @@ let histActive = null;
 let histDayIdx = 0;
 let histEditMode = false;
 
-function showHistSection(section){
-  ['cronologia','strumenti'].forEach(s=>{
-    const label = s.charAt(0).toUpperCase()+s.slice(1);
-    document.getElementById('histSection'+label).style.display = (s===section) ? '' : 'none';
-    document.getElementById('histSubTab'+label).classList.toggle('active', s===section);
-  });
-}
+function showHistSection(){ /* Progressi pulito v1.202: una sola schermata, niente sottotab */ }
 
 function progressTimelineEntries(limit=4){
   return Object.keys(calendarLog || {})
@@ -23,47 +17,27 @@ function progressDateLabel(key){
   return parts.length === 3 ? `${parts[2]}/${String(parts[1]).padStart(2,'0')}` : String(key || '');
 }
 function renderProgressOverview(){
-  const el = document.getElementById('progressOverview');
+  if(typeof renderHistList==='function') renderHistList();
+  const el = document.getElementById('workoutHistoryList');
   if(!el || typeof state === 'undefined') return;
-  const weekly = typeof computeWeeklyProgress === 'function' ? computeWeeklyProgress() : {done:0,total:0};
-  const completed = Math.min(weekly.done || 0, weekly.total || 0);
-  const total = weekly.total || 0;
-  const weeklyPct = total ? Math.round(completed / total * 100) : 0;
-  const sessions = typeof computeMonthlyWorkoutsCount === 'function' ? computeMonthlyWorkoutsCount() : 0;
-  const archived = Object.keys(getStorico() || {}).length;
-  const blockWeek = typeof computeCurrentBlockWeek === 'function' ? computeCurrentBlockWeek() : ((state.currentWeek || 0) + 1);
-  const timeline = progressTimelineEntries();
-  const timelineHtml = timeline.length ? timeline.map(({key, entries}) => {
-    const names = entries.slice(0,2).map(entry => escapeHtml(entry.name || 'Allenamento')).join(' · ');
-    const extra = entries.length > 2 ? ` +${entries.length - 2}` : '';
-    const accent = entries[0] && entries[0].color ? entries[0].color : 'var(--green)';
-    return `<button class="progress-timeline-row" type="button" onclick="openCalendar()">
-      <span class="progress-timeline-dot" style="--accent:${escapeAttr(accent)}"></span>
-      <span><b>${escapeHtml(progressDateLabel(key))}</b><small>${names}${extra}</small></span>
-      <i>›</i>
-    </button>`;
-  }).join('') : `<div class="progress-timeline-empty">Il tuo primo allenamento apparirà qui.</div>`;
-
-  el.innerHTML = `
-    <section class="progress-hero-card">
-      <div class="progress-hero-topline"><span>PROGRESSI</span><button type="button" onclick="openCalendar()" aria-label="Apri calendario">${ICON_CALENDAR}</button></div>
-      <div class="progress-hero-title">Il tuo ritmo,<br><em>in chiaro.</em></div>
-      <div class="progress-weekline"><span>Settimana ${blockWeek} di ${state.weeksPerBlock || 4}</span><b>${completed}/${total || 0} giorni</b></div>
-      <div class="progress-week-track" aria-label="${weeklyPct}% della settimana completata"><span style="width:${weeklyPct}%"></span></div>
-      <div class="progress-metric-grid">
-        <div><b>${sessions}</b><span>sessioni nel blocco</span></div>
-        <div><b>${archived}</b><span>schede archiviate</span></div>
-      </div>
-    </section>
-    <section class="progress-quick-actions" aria-label="Strumenti progressi">
-      <button type="button" onclick="openTrends()"><span>${ICON_CHART}</span><b>Andamenti</b><small>Forza e volume</small></button>
-      <button type="button" onclick="openAchievements()"><span>${ICON_TARGET}</span><b>Obiettivi</b><small>I tuoi traguardi</small></button>
-      <button type="button" onclick="openCalendar()"><span>${ICON_CALENDAR}</span><b>Calendario</b><small>Sessioni e costanza</small></button>
-    </section>
-    <section class="progress-timeline-card">
-      <div class="progress-section-head"><span>ATTIVITÀ RECENTE</span><button type="button" onclick="openCalendar()">Vedi tutto</button></div>
-      <div class="progress-timeline">${timelineHtml}</div>
-    </section>${renderWorkoutDurations()}`;
+  const sessions = (state.sessionHistory || []).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const seen = new Set(sessions.map(s=>historyDateKey(s.date)+'|'+s.day));
+  const rows = sessions.map(s=>{
+    const sets = (s.exercises||[]).reduce((n,ex)=>n+[...(ex.sets||[]),...(ex.maxEntries||[])].filter(x=>String(x.rip??'').trim()).length,0);
+    const exNames = (s.exercises||[]).filter(ex=>[...(ex.sets||[]),...(ex.maxEntries||[])].some(x=>String(x.rip??'').trim())).map(ex=>ex.nome);
+    return {date:historyDateKey(s.date), name:s.day, sub:`Settimana ${(s.week||0)+1} · ${exNames.length} ${exNames.length===1?'esercizio':'esercizi'} · ${sets} serie`, detail:exNames.join(' · ')};
+  });
+  Object.keys(calendarLog || {}).sort((a,b)=>b.localeCompare(a)).forEach(key=>{
+    (calendarLog[key]||[]).forEach(entry=>{
+      if(seen.has(key+'|'+entry.name)) return;
+      rows.push({date:key, name:entry.name||'Allenamento', sub:'Giorno completato', detail:''});
+    });
+  });
+  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  el.innerHTML = rows.length ? rows.slice(0,30).map(row=>`
+    <div class="workout-history-row">
+      <div><b>${escapeHtml(row.name)}</b><small>${escapeHtml(progressDateLabel(row.date))} · ${escapeHtml(row.sub)}</small>${row.detail?`<small class="workout-history-detail">${escapeHtml(row.detail)}</small>`:''}</div>
+    </div>`).join('') : '<div class="progress-timeline-empty">Nessun allenamento registrato ancora. Quando completi un giorno, lo trovi qui.</div>';
 }
 function openSettingsModal(){
   if(typeof renderAppearanceSettings === 'function') renderAppearanceSettings();
@@ -132,6 +106,7 @@ function toggleHistEdit(){
 }
 function renderHistList(){
   if(typeof renderExerciseHistory==='function') renderExerciseHistory();
+  if(typeof searchExerciseHistory==='function' && !document.getElementById('exerciseHistorySearch')?.value) searchExerciseHistory('');
   const el = document.getElementById('histList');
   const titles = Object.keys(getStorico());
   const editBtn = document.getElementById('histEditBtn');

@@ -660,7 +660,7 @@ test('il tema chiaro è una preferenza locale e non modifica i dati della scheda
   assert.ok(window.document.querySelector('#appearanceSettings input[type="checkbox"]').checked, 'il controllo del tema deve rappresentare lo stato salvato');
 });
 
-test('la dashboard Progressi riusa calendario e strumenti senza creare dati paralleli', () => {
+test('Progressi pulito: solo storico esercizi e allenamenti, strumenti in Altro', () => {
   const window = loadApp();
   window.__bridge.state = {
     title:'Allenamento', programStartDate:'2026-09-01', currentWeek:0, weeksPerBlock:4,
@@ -673,10 +673,11 @@ test('la dashboard Progressi riusa calendario e strumenti senza creare dati para
     '2026-09-19': [{name:'Pull Day', color:'#417C8E'}]
   };
   window.renderProgressOverview();
-  const overview = window.document.getElementById('progressOverview');
-  assert.ok(overview.textContent.includes('PROGRESSI'), 'la dashboard deve avere un titolo esplicito');
-  assert.ok(overview.textContent.includes('ATTIVITÀ RECENTE'), 'la dashboard deve rendere la timeline recente');
-  assert.strictEqual(overview.querySelectorAll('.progress-quick-actions button').length, 3, 'devono restare raggiungibili andamenti, obiettivi e calendario');
+  const overview = window.document.getElementById('workoutHistoryList');
+  assert.ok(overview.textContent.includes('Push Day'), 'lo storico allenamenti deve mostrare i giorni completati');
+  assert.ok(overview.textContent.includes('Pull Day'), 'lo storico allenamenti deve mostrare tutti i giorni completati');
+  assert.ok(!window.document.querySelector('.progress-hero-card'), 'niente hero KPI nel Progressi pulito');
+  assert.ok(window.document.querySelector('.progress-altro'), 'gli strumenti restano raggiungibili in Altro');
   assert.strictEqual(JSON.stringify(window.__bridge.state), before, 'la dashboard non deve alterare la scheda');
 });
 

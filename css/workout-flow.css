@@ -137,3 +137,5 @@ body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{colo
 
 /* Il selettore giorni non deve finire sotto la topbar fissa: spacer mai schiacciato */
 .topbar-space{flex:none}
+.flow-head-btns{display:flex;align-items:center;gap:6px;flex:none}
+.flow-edit-days-btn{border:1px solid var(--accent,var(--green));background:var(--panel);color:var(--text);border-radius:99px;padding:9px 11px;font:inherit;font-size:12px;font-weight:800;white-space:nowrap}

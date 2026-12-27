@@ -122,12 +122,13 @@ function collectExerciseHistory(name){
   return result.sort((a,b)=>a.date&&b.date?b.date.localeCompare(a.date):a.date?-1:b.date?1:b.bi-a.bi||b.week-a.week||a.di-b.di||a.ei-b.ei);
 }
 function searchExerciseHistory(query){
+  if(typeof state==='undefined'||!state) return;
   const target=document.getElementById('exerciseHistorySuggestions');
   if(!target) return;
   const q=String(query||'').trim().toLocaleLowerCase('it');
   const names=[...new Map(getAllExerciseNamesEverUsed().map(name=>[name.toLocaleLowerCase('it'),name])).values()].filter(name=>name.toLocaleLowerCase('it').includes(q));
   target.replaceChildren();
-  if(!q){target.textContent='Scrivi il nome, poi scegli l’esercizio.';return;}
+  if(!q && exerciseHistoryName){target.replaceChildren();return;}
   if(!names.length){target.textContent='Nessun esercizio trovato.';return;}
   names.forEach(name=>{
     const button=document.createElement('button');
@@ -169,6 +170,12 @@ function renderExerciseHistory(){
     <div class="exercise-history-filters"><button type="button" onclick="chooseExerciseHistoryWeight()">Peso: ${escapeHtml(exerciseHistoryWeight?exerciseHistoryWeight+' kg':'tutti')} ▾</button><button type="button" onclick="chooseHistoryDate()">${exerciseHistoryDate?new Date(exerciseHistoryDate+'T12:00:00').toLocaleDateString('it-IT'):'Tutte le date'} ▾</button><button type="button" onclick="chooseExerciseHistoryBlock()">${escapeHtml(exerciseHistoryBlock?(all.find(r=>r.blockKey===exerciseHistoryBlock)?.block||'Scheda'):'Tutte le schede')} ▾</button></div>
     <div class="exercise-history-actions"><button type="button" onclick="compareExerciseSessions()">Confronta due sessioni</button><details><summary>Nomi esercizio</summary><button type="button" onclick="chooseHistoryAlias()">Collega nome storico</button>${matchingHistoryNames(exerciseHistoryName).length>1?'<button type="button" onclick="clearHistoryAlias()">Separa nomi storici</button>':''}</details></div>
     ${renderHistoryComparison(all)}${latest?`<div class="exercise-history-overview"><div><small>Ultima registrazione</small><b>${escapeHtml(latest.rows.map(s=>`${s.peso||'—'} kg × ${s.rip}`).join(' · '))}</b><small>${latest.date?escapeHtml(new Date(latest.date).toLocaleDateString('it-IT'))+' · ':''}${escapeHtml(latest.day)} · ${escapeHtml(latest.block)} · Settimana ${latest.week+1}</small></div>${best?`<div><small>Migliore serie a ${escapeHtml(exerciseHistoryWeight)} kg</small><b>${escapeHtml(best.rip)} rip</b></div>`:''}</div>`:''}
+    ${records.length>1?`<div class="exercise-history-trend"><h4>Andamento serie migliore</h4>${records.map((record,i)=>{
+      const top=record.rows.reduce((a,b)=>(Number(String(b.peso).replace(',','.'))||0)>(Number(String(a.peso).replace(',','.'))||0)?b:a,record.rows[0]);
+      const prev=records[i+1]?records[i+1].rows.reduce((a,b)=>(Number(String(b.peso).replace(',','.'))||0)>(Number(String(a.peso).replace(',','.'))||0)?b:a,records[i+1].rows[0]):null;
+      const d=prev?(Number(String(top.peso).replace(',','.'))||0)-(Number(String(prev.peso).replace(',','.'))||0):0;
+      return `<div class="exercise-history-trend-row"><span>${record.date?escapeHtml(new Date(record.date).toLocaleDateString('it-IT')):escapeHtml(record.block+' · S'+(record.week+1))}</span><b>${escapeHtml(top.peso||'—')} kg × ${escapeHtml(top.rip)}</b><small>${prev?(d>0?'+'+String(d).replace('.',',')+' kg':d<0?String(d).replace('.',',')+' kg':'stesso peso'):''}</small></div>`;
+    }).join('')}</div>`:''}
     <p class="exercise-history-note">${records.length} registrazioni · dalla scheda più recente. Le registrazioni precedenti senza data restano indicate per scheda e settimana.</p>
     ${records.length?records.map((record,i)=>`<details class="exercise-history-session" ${i===0?'open':''}>
       <summary>${i===0?'<span class="exercise-history-latest">ULTIMA REGISTRAZIONE DISPONIBILE</span>':''}<b>${escapeHtml(record.block)} · Settimana ${record.week+1}</b><small>${record.date?escapeHtml(new Date(record.date).toLocaleDateString('it-IT'))+' · ':''}${escapeHtml(record.day)} · ${record.rows.length} serie${record.linkType?' · '+escapeHtml(record.linkType):''}</small></summary>

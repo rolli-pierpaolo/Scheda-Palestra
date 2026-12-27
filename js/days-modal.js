@@ -1,13 +1,16 @@
 function openDaysModal(){
   const body = document.getElementById('daysModalBody');
-  body.innerHTML = state.days.map((d,i)=>{
+  body.innerHTML = '<p class="days-intro">Qui modifichi il blocco di allenamento: nome di ogni giorno e suo colore. Tocca il quadratino <b>Colore</b> per sceglierlo: lo sfondo dell\'app si tinge subito di quel colore.</p>'
+  + state.days.map((d,i)=>{
     const a = dayAccent(d, i);
+    const nEx=(d.esercizi||[]).length;
+    const nSets=(d.esercizi||[]).reduce((t,ex)=>t+((ex.sets&&ex.sets[0])?ex.sets[0].length:0),0);
     return `
-    <div class="days-row">
-      <span class="days-label">Giorno ${i+1}</span>
-      <div class="combo-wrap"><input class="meta-input" value="${escapeAttr(d.name)}" oninput="onComboInput(this,'giorni')" onfocus="onComboFocus(this,'giorni')" onchange="renameDay(${i},this.value)"></div>
-      <button type="button" class="day-color-input" style="background:${a.c};min-width:44px;min-height:44px" aria-label="Colore del giorno ${i+1}" onclick="chooseDayColor(${i})"></button>
-      <button class="del-day-btn" onclick="deleteDay(${i})" title="Elimina giorno">${ICON_TRASH}</button>
+    <div class="days-row days-card" style="--accent:${a.c}">
+      <span class="days-label">Giorno ${i+1}<small>${nEx} esercizi${nSets?' · '+nSets+' serie':''}</small></span>
+      <div class="combo-wrap"><input class="meta-input" value="${escapeAttr(d.name)}" aria-label="Nome del giorno ${i+1}" oninput="onComboInput(this,'giorni')" onfocus="onComboFocus(this,'giorni')" onchange="renameDay(${i},this.value)"></div>
+      <button type="button" class="day-color-input" style="background:${a.c}" aria-label="Cambia colore di ${escapeAttr(d.name||('giorno '+(i+1)))}" onclick="chooseDayColor(${i})"><span>Colore</span></button>
+      <button class="del-day-btn" onclick="deleteDay(${i})" title="Elimina giorno" aria-label="Elimina giorno ${i+1}">${ICON_TRASH}</button>
     </div>`;
  }).join('')
 + '<button class="add-ex small2" style="margin-top:6px;" onclick="addDay()">+ Aggiungi giorno</button>'
