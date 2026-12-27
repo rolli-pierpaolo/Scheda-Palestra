@@ -57,7 +57,7 @@ body #viewActive .flow-fields input.set-input.flow-input::placeholder{font-size:
 body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{color:transparent}
 .flow-complete{flex:none;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:900;font-size:16px;background:var(--accent,var(--green));color:#0D0D0D}
 .flow-compare{flex:none}
-.flow-prev-chip{flex:none;width:100%;border:1px solid var(--accent,var(--green));background:var(--panel2);color:var(--muted);border-radius:13px;padding:11px 8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-prev-row{flex:none;display:flex;gap:8px}.flow-prev-chip{flex:1;min-width:0;border:1px solid var(--accent,var(--green));background:var(--panel2);color:var(--muted);border-radius:13px;padding:11px 8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flow-prev-chip b{color:var(--accent,var(--green));font-size:17px}
 .flow-prev-chip small{color:var(--muted);font-size:12px;font-weight:600}
 .flow-prev-chip:active{transform:scale(.98)}
@@ -91,3 +91,37 @@ body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{colo
 .day-management-sheet{outline:none}
 .day-management-sheet .ex-sheet-header{display:flex;align-items:flex-start;justify-content:space-between;text-align:left}
 .day-management-sheet .ex-context-title{text-align:left}
+
+.flow-compare-btn{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:13px;padding:11px 14px;font:inherit;font-size:14px;font-weight:800}
+.flow-compare-out{flex:none;text-align:center;color:var(--muted);font-size:14px;font-weight:700;border:1px dashed var(--line);border-radius:13px;padding:9px 8px}
+.flow-compare-out b{color:var(--accent,var(--green))}
+.flow-week-sel{display:flex;gap:6px;flex:none}
+.flow-week-sel button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:5px 2px;font:inherit;font-size:12px;font-weight:800}
+.flow-week-sel button.sel{background:var(--accent,var(--green));color:#0D0D0D;border-color:transparent}
+.flow-week-sel button.locked{opacity:.45}
+/* Home tutto in uno schermo telefono, niente scroll */
+@media(max-width:620px){
+ body.on-home{overflow:hidden}
+ #viewHome{height:calc(100dvh - 72px - 82px - env(safe-area-inset-bottom));padding:6px 14px 4px;overflow:hidden;box-sizing:border-box}
+ .home-hero{height:100%;display:flex;flex-direction:column;padding:0}
+ .home-logo{margin:0 auto 2px}
+ .home-logo .viridis-logo-home-svg{width:min(118px,34vw)}
+ .viridis-logo-word{font-size:19px;margin-top:0}
+ .home-progress-module{margin:0 auto 6px;width:100%}
+ .home-progress-num{font-size:27px}
+ .home-suggested-btn{margin:2px 0 6px;padding:13px 96px 13px 16px!important}
+ .home-suggested-name{font-size:21px}
+ .home-motivation{margin:0 auto 8px;font-size:11px}
+ .home-middle-row{flex:1;min-height:0;margin:0 0 6px;gap:12px}
+ .home-days-grid{gap:3px}
+ .home-day-card{min-height:29px;padding:3px 7px;font-size:11px}
+ .home-days-label,.home-muscle-map-label{margin-bottom:4px}
+ .home-section-note{margin:-2px 0 4px}
+ .body-figure{width:33px}
+ .home-muscle-counts{margin-top:4px;gap:2px}
+ .home-muscle-count-item{font-size:11px}
+ .home-muscle-note{display:none}
+ .home-quick-stat{padding:6px 5px}
+ .home-stat-copy b{font-size:17px}
+ #viewHome .workout-save-status{font-size:11px;padding:4px}
+}

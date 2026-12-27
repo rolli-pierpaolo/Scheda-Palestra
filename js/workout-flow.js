@@ -6,6 +6,10 @@ let flowScreen = 'overview'; // 'overview' | 'exec' | 'classic'
 let flowDayKey = null;
 let flowDeleteBlock = null; // indice blocco con tasto Elimina visibile (pressione lunga)
 let flowLongPressFired = false;
+let flowWeek = null; // settimana mostrata in panoramica/esecuzione (null = in corso)
+let flowCompareKey = null; // confronto aperto nella card serie corrente
+function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null||flowWeek>cur) return cur; return Math.max(0,flowWeek); }
+function flowSelectWeek(w){ const cur=state.currentWeek||0; if(w>cur){ ViridisToast('Settimana '+(w+1)+': si sblocca quando completi la settimana '+(cur+1)+'.'); return; } flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
 try{ if(typeof restPreferences!=='undefined' && restPreferences.enabled){ restPreferences.enabled=false; saveRestPreferences(); } }catch(e){}
 try{ if(typeof stopWorkoutRest==='function') stopWorkoutRest(); }catch(e){}
 
@@ -13,7 +17,7 @@ const _renderActiveInnerClassic = renderActiveInner;
 renderActiveInner = function(){
   const day = state.days[activeDayIdx];
   const key = activeDayIdx+':'+(state.currentWeek||0);
-  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; if(!first && flowScreen!=='classic') flowScreen='overview'; }
+  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowCompareKey=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
   if(reorderMode || editingExerciseIdx!==null || flowScreen==='classic' || !day || !day.esercizi.length){
     document.body.classList.remove('flow-exec','flow-overview');
     _renderActiveInnerClassic();
@@ -63,8 +67,10 @@ function flowBlockStatus(day,block,w){
   return started?'doing':'todo';
 }
 function flowOverviewHtml(day,a){
-  const w=state.currentWeek||0, blocks=computeExerciseBlocks(day);
-  const progress=computeDayProgress(day);
+  const w=flowWeekIdx(), blocks=computeExerciseBlocks(day);
+  const progress={total:blocks.length,done:blocks.filter(b=>flowBlockStatus(day,b,w)==='done').length};
+  const nWeeks=state.weeksPerBlock||4, curW=state.currentWeek||0;
+  const weekSel='<div class="flow-week-sel" role="group" aria-label="Settimana">'+Array.from({length:nWeeks},(_,i)=>`<button type="button" class="${i===w?'sel':''} ${i>curW?'locked':''}" onclick="flowSelectWeek(${i})" aria-label="Settimana ${i+1}${i>curW?', bloccata':i===curW?', in corso':''}" aria-pressed="${i===w}">${i>curW?'🔒 ':''}S${i+1}</button>`).join('')+'</div>';
   const rows=blocks.map((block,bi)=>{
     const names=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
     const linked=block.length>1;
@@ -81,9 +87,10 @@ function flowOverviewHtml(day,a){
   const switchHtml=activeDayIdx!==suggestedIdx?`<button class="switch-training-pill" onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">${ICON_WARNING} Previsto: ${escapeHtml(state.days[suggestedIdx].name)} — tocca per fare ${escapeHtml(day.name)} oggi</button>`:'';
   return `<section class="flow-overview" style="--accent:${a.c}">
     <header class="flow-ov-head">
-      <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1} · ${progress.done}/${progress.total} esercizi completati</p></div>
+      <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1}${w<curW?' · passata':''} · ${progress.done}/${progress.total} esercizi completati</p></div>
       <button type="button" class="flow-icon-btn" onclick="openDayManagementMenu()" aria-label="Opzioni giornata">⋯</button>
     </header>
+    ${weekSel}
     <div class="flow-ov-track"><span style="width:${progress.total?Math.round(progress.done/progress.total*100):0}%"></span></div>
     ${switchHtml}
     <div class="flow-ov-list">${rows}</div>
@@ -92,7 +99,7 @@ function flowOverviewHtml(day,a){
     </footer></section>`;
 }
 function flowExecHtml(day,a){
-  const w=state.currentWeek||0, blocks=computeExerciseBlocks(day);
+  const w=flowWeekIdx(), blocks=computeExerciseBlocks(day);
   const block=flowBlockOf(day,activeExerciseIdx);
   const bi=blocks.findIndex(b=>b[0]===block[0]);
   const seq=flowSequence(day,block,w);
@@ -123,7 +130,7 @@ function flowExecHtml(day,a){
     }
     const done=flowSetDone(exi,w,si);
     const prevS=flowPrevSet(ex,w,si);
-    const prevTxt=prevS?` · ult. ${escapeHtml(prevS.peso||'—')}×${escapeHtml(prevS.rip||'—')}`:'';
+    const prevTxt=(prevS&&String(prevS.peso??'').trim())?` · ult. ${escapeHtml(prevS.peso)} kg`:'';
     return `<button type="button" class="flow-set small ${done?'done':''}" onclick="flowReopenOrFocus(${exi},${w},${si})">
       <b>${label}</b><span>${done?`${escapeHtml(s.peso)} kg × ${escapeHtml(s.rip)}${pres.target?' / ob. '+escapeHtml(pres.target.replace(' reps','')):''}`:(pres.target?'ob. '+escapeHtml(pres.target):'')}${prevTxt}</span>
       <em>${done?'✓ Fatta':'In attesa'}</em></button>`;
@@ -151,8 +158,8 @@ function flowExecHtml(day,a){
     </footer></section>`;
 }
 // Precedente stessa serie settimana scorsa: chip sotto i campi kg/reps,
-// toccandolo riempie automaticamente peso e ripetizioni (come il vecchio
-// "↺ ultimo: X kg", ma con anche le reps).
+// toccandolo riempie automaticamente SOLO i kg (le reps precedenti sono
+// fuorvianti: si vedono solo col tasto Confronta nella stessa card).
 function flowPrevSet(ex,w,si){
   if(w<1) return null;
   const p=ex.sets&&ex.sets[w-1]&&ex.sets[w-1][si];
@@ -162,15 +169,21 @@ function flowPrevSet(ex,w,si){
 function flowPreviousChip(ex,exi,w,si){
   const p=flowPrevSet(ex,w,si);
   if(!p) return '';
-  return `<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci settimana scorsa: ${escapeAttr(p.peso||'')} kg per ${escapeAttr(p.rip||'')} ripetizioni">↺ Ultima volta: <b>${escapeHtml(p.peso||'—')} kg × ${escapeHtml(p.rip||'—')}</b> <small>· tocca e inserisci</small></button>`;
+  const hasKg=String(p.peso??'').trim(), hasRip=String(p.rip??'').trim();
+  if(!hasKg&&!hasRip) return '';
+  const key=exi+':'+w+':'+si, open=flowCompareKey===key;
+  const chip=hasKg?`<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci i kg della settimana scorsa: ${escapeAttr(p.peso)} kg">↺ Ultima volta: <b>${escapeHtml(p.peso)} kg</b></button>`:'';
+  const cmp=hasRip?`<button type="button" class="flow-compare-btn" aria-expanded="${open}" onclick="flowToggleCompare('${key}')">${open?'Nascondi':'Confronta'}</button>`:'';
+  const out=open&&hasRip?`<div class="flow-compare-out" aria-live="polite">Settimana ${w}: <b>${escapeHtml(p.peso||'—')} kg × ${escapeHtml(p.rip)} rip</b></div>`:'';
+  return `<div class="flow-prev-row">${chip}${cmp}</div>${out}`;
 }
+function flowToggleCompare(key){ flowCompareKey=(flowCompareKey===key?null:key); renderActive(); }
 function flowFillPrevious(exi,w,si){
   const ex=state.days[activeDayIdx].esercizi[exi];
   const p=flowPrevSet(ex,w,si);
   if(!p) return;
   const record=getRecordForExercise(ex.nome);
-  if(String(p.peso??'').trim()) updateSet(exi,w,si,'peso',String(p.peso),record?record.peso:null);
-  if(String(p.rip??'').trim()) updateSet(exi,w,si,'rip',String(p.rip));
+  if(String(p.peso??'').trim()) updateSet(exi,w,si,'peso',String(p.peso),record?record.peso:null); // solo kg, mai le reps
   if(typeof vibrate==='function') vibrate(15);
   renderActive();
 }

@@ -2132,7 +2132,7 @@ test('nuovo flusso: panoramica, esecuzione serie corrente grande, reps per singo
   assert.strictEqual(window.__bridge.state.days[0].esercizi[2].sets[0][0].rip, '', 'dati salvati per esercizio singolo');
 });
 
-test('nuovo flusso: precedente stessa serie settimana scorsa sotto i campi, tocco riempie kg e reps', () => {
+test('nuovo flusso: ultima volta solo kg, Confronta nella card, selettore settimana', () => {
   const window = loadApp();
   window.__bridge.flowScreen = 'overview';
   window.__bridge.activeDayIdx = 0;
@@ -2143,18 +2143,33 @@ test('nuovo flusso: precedente stessa serie settimana scorsa sotto i campi, tocc
   ]}]};
   window.flowOpenExercise(0);
   let html = window.document.getElementById('viewActive').innerHTML;
-  assert.ok(html.includes('Ultima volta') && html.includes('40 kg × 12'), 'precedente serie 1 visibile senza tasto Confronta');
-  assert.ok(!html.includes('>Confronta<'), 'niente tasto Confronta nel nuovo flusso');
-  assert.ok(html.includes('ult. 42,5×10'), 'precedente anche sulle serie piccole');
+  assert.ok(html.includes('Ultima volta') && html.includes('40 kg'), 'ultima volta solo kg serie 1');
+  assert.ok(!html.includes('40 kg × 12'), 'reps precedenti non visibili senza Confronta');
+  assert.ok(html.includes('>Confronta<'), 'tasto Confronta nella card serie corrente');
+  assert.ok(html.includes('ult. 42,5 kg') && !html.includes('ult. 42,5×10'), 'serie piccole solo kg precedente');
+  window.flowToggleCompare('0:1:0');
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('40 kg × 12 rip'), 'confronto completo solo su click');
+  window.flowToggleCompare('0:1:0');
   window.flowFillPrevious(0,1,0);
   const s = window.__bridge.state.days[0].esercizi[0].sets[1][0];
   assert.strictEqual(s.peso, '40', 'tocco riempie i kg');
-  assert.strictEqual(s.rip, '12', 'tocco riempie le reps');
+  assert.strictEqual(s.rip, '', 'tocco NON riempie le reps');
   html = window.document.getElementById('viewActive').innerHTML;
-  assert.ok(html.includes('value="40"') && html.includes('value="12"'), 'campi riempiti a schermo');
+  assert.ok(html.includes('value="40"'), 'kg riempito a schermo');
+  window.updateSet(0,1,0,'rip','12');
   window.flowCompleteSet(0,1,0);
   html = window.document.getElementById('viewActive').innerHTML;
-  assert.ok(html.includes('42,5 kg × 10'), 'serie 2 grande mostra il suo precedente');
+  assert.ok(html.includes('42,5 kg') && !html.includes('42,5 kg × 10'), 'serie 2 grande solo kg precedente');
+  window.flowGoOverview();
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('flow-week-sel') && html.includes('S1') && html.includes('🔒 S3'), 'selettore settimana con future bloccate');
+  window.flowSelectWeek(0);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Settimana 1 · passata'), 'settimana passata consultabile');
+  window.flowSelectWeek(2);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Settimana 1 · passata'), 'settimana futura bloccata, non selezionata');
 });
 
 (async () => {
