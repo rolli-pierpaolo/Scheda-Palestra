@@ -2262,3 +2262,20 @@ test('zoom disabilitato e settimana futura solo con doppio tocco + conferma', as
   console.log('\n' + passed + ' passati, ' + failed + ' falliti su ' + tests.length);
   process.exit(failed > 0 ? 1 : 0);
 })();
+
+test('selettore giorni: tutti e 5 i giorni, CSS flusso scopato alla sezione non al body', () => {
+  const window = loadApp();
+  const mkDay = (name) => ({ name, esercizi:[{ nome:'Ex '+name, recupero:['60s','','',''], schema:['3x8-12','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false], sets:[[{peso:'',rip:''}],[],[],[]] }] });
+  window.__bridge.state = { title:'WO23', weeksPerBlock:4, currentWeek:1, completedWeeks:[0], completedTrainingDays:[], trainingQueue:[0,1,2,3,4], currentTrainingDayIdx:0,
+    days:['PUSH DAY','PULL DAY','LEGS DAY','UPPER DAY','LOWER DAY'].map(mkDay) };
+  window.__bridge.activeDayIdx = 0;
+  window.renderDayTabs();
+  const btns = [...window.document.querySelectorAll('#dayTabsActive .day-btn')].map(b=>b.textContent.trim());
+  assert.deepStrictEqual(btns, ['PUSH DAY','PULL DAY','LEGS DAY','UPPER DAY','LOWER DAY'], 'picker con tutti e 5 i giorni');
+  for(let i=0;i<5;i++){ window.selectDay(i); assert.strictEqual(window.__bridge.activeDayIdx, i, 'giorno '+(i+1)+' selezionabile'); }
+  const fsCss = require('fs'), pathCss = require('path');
+  const flowCss = fsCss.readFileSync(pathCss.join(__dirname,'..','css','workout-flow.css'),'utf8');
+  assert.ok(flowCss.includes('section.flow-overview,section.flow-exec{display:flex'), 'layout flusso solo sulla sezione');
+  assert.ok(!/(^|\n)\.flow-overview,\.flow-exec\{/.test(flowCss), 'niente .flow-overview generico: matchava body.flow-overview rendendolo flex e schiacciando lo spacer sotto la topbar (si vedevano solo 3 giorni)');
+  assert.ok(!/(^|\n)\.flow-overview\{height:/.test(flowCss) && !/(^|\n)\.flow-exec\{height:/.test(flowCss), 'altezze flusso solo sulla sezione');
+});

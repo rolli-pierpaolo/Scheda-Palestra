@@ -3,9 +3,9 @@ body.flow-exec .bottom-nav,body.flow-exec .topbar,body.flow-exec .topbar-space{d
 body.flow-exec{padding-bottom:0!important}
 body.flow-overview{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #viewActive:has(.flow-overview),#viewActive:has(.flow-exec){padding:10px 12px}
-.flow-overview,.flow-exec{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow:hidden}
-.flow-overview{height:calc(100dvh - 190px);min-height:420px}
-.flow-exec{height:calc(100dvh - 20px - env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+section.flow-overview,section.flow-exec{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow:hidden}
+section.flow-overview{height:calc(100dvh - 190px);min-height:420px}
+section.flow-exec{height:calc(100dvh - 20px - env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
 .flow-ov-head,.flow-ex-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 .flow-ov-head h2{margin:0;font-family:var(--font-display);text-transform:uppercase;font-size:24px;line-height:1.05}
 .flow-ov-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
@@ -134,3 +134,6 @@ body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{colo
 .flow-edit-sets span{flex:1;color:var(--muted);font-weight:700}
 .flow-edit-sets button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:10px 12px;font:inherit;font-weight:700}
 .flow-edit-done{width:100%;border:0;background:var(--green);color:#0D0D0D;border-radius:13px;padding:14px;font:inherit;font-weight:800}
+
+/* Il selettore giorni non deve finire sotto la topbar fissa: spacer mai schiacciato */
+.topbar-space{flex:none}
