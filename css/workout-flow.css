@@ -240,3 +240,8 @@ section.flow-exec:has(.flow-note-row) .flow-set.small{height:34px;flex-basis:34p
 section.flow-exec:has(.flow-note-row) .flow-ex-meta span{padding:5px 4px}
 section.flow-exec:has(.flow-note-row) .flow-complete{padding:11px}
 section.flow-exec:has(.flow-note-row){gap:6px}
+
+details.flow-note-desc summary{cursor:pointer;list-style:none;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;display:flex;justify-content:space-between;align-items:center;touch-action:manipulation}
+details.flow-note-desc summary::-webkit-details-marker{display:none}
+details.flow-note-desc summary span{transition:transform .2s;font-size:16px}
+details.flow-note-desc[open] summary span{transform:rotate(90deg)}

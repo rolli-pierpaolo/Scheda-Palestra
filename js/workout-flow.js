@@ -289,7 +289,7 @@ function flowOpenNote(exi,w,partnerExi){
     const n=flowExNotes(ex,w);
     return `<div class="flow-edit-block">
       ${idxs.length>1?`<div class="flow-note-name">${escapeHtml(ex.nome||'Esercizio')}</div>`:''}
-      ${n.descrizione?`<div class="flow-note-sec"><b>📖 Spiegazione del coach</b><p>${escapeHtml(n.descrizione)}</p></div>`:''}
+      ${n.descrizione?`<details class="flow-note-sec flow-note-desc"><summary>📖 Spiegazione del coach <span>›</span></summary><p>${escapeHtml(n.descrizione)}</p></details>`:''}
       ${n.coach?`<div class="flow-note-sec coach"><b>🏋️ Nota del coach</b><p>${escapeHtml(n.coach)}</p></div>`:''}
       <label class="flow-edit-label">📝 Nota personale<textarea class="flow-edit-input" rows="2" placeholder="Le tue note su questo esercizio…" aria-label="Nota personale" onchange="flowUpdatePersonalNote(${i},this.value)">${escapeHtml(ex.notaPersonale||'')}</textarea></label>
       <label class="flow-edit-label">Nota settimana ${w+1}<textarea class="flow-edit-input" rows="2" placeholder="Nota per questa settimana (facoltativo)" aria-label="Nota settimana ${w+1}" onchange="updateWeekNote(${i},${w},this.value)">${escapeHtml((ex.weekNote&&ex.weekNote[w])||'')}</textarea></label>
