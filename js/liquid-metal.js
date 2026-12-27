@@ -125,6 +125,16 @@
       const source=(activeView&&activeView.style.getPropertyValue('--accent').trim())?activeView:document.querySelector('.home-suggested-btn');
       const hex=source?getComputedStyle(source).getPropertyValue('--accent').trim():'#7EA83C';
       const match=/^#([0-9a-f]{6})$/i.exec(hex);
+      if(match){
+        // v1.203: accento globale = colore del giorno, in ogni schermata
+        // (tab attivo, scritte, bordi, icone). Logo/nome esclusi in CSS.
+        if(body.style.getPropertyValue('--accent').trim()!==hex){
+          body.style.setProperty('--accent',hex);
+          const n0=parseInt(match[1],16);
+          const dk=v=>Math.max(0,Math.round(v*.38)).toString(16).padStart(2,'0');
+          body.style.setProperty('--accent-dark','#'+dk((n0>>16)&255)+dk((n0>>8)&255)+dk(n0&255));
+        }
+      }
       if(match && hex!==body.dataset.liquidTint){
         body.dataset.liquidTint=hex;
         const n=parseInt(match[1],16),color={r:((n>>16)&255)/255,g:((n>>8)&255)/255,b:(n&255)/255};

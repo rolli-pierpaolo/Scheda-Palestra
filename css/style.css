@@ -2056,3 +2056,56 @@ body.theme-light .days-intro{color:#43503F}
 body.theme-light .home-edit-days-btn{background:rgba(255,255,255,.65)}
 .home-days-head{flex-wrap:wrap}
 .home-days-head .home-days-label{white-space:nowrap}
+
+/* v1.203: tutto uniforme col colore del giorno. --accent globale sul body
+   (liquid-metal sync + renderHome); qui i verdi hardcoded residui seguono
+   l'accento. Eccezione: logo V e scritta VIRIDIS restano verdi originali. */
+.home-block-week{color:var(--accent,var(--green))!important;}
+.home-suggested-label{color:var(--accent,var(--green))!important;}
+.home-suggested-btn{background:linear-gradient(145deg,color-mix(in srgb,var(--accent,var(--green)) 16%,#121512),#121512)!important;border:1px solid color-mix(in srgb,var(--accent,var(--green)) 45%,transparent)!important;}
+.bottom-nav-btn.active{color:var(--accent,var(--green))!important;background:color-mix(in srgb,var(--accent,var(--green)) 16%,transparent)!important;}
+.account-btn.logged-in{border-color:var(--accent,var(--green))!important;color:var(--accent,var(--green))!important;}
+.home-stat-icon{color:var(--accent,var(--green))!important;}
+.topbar{border-bottom-color:var(--accent,var(--green));}
+.topbar.is-workout-header h1{color:var(--accent,var(--green))!important;}
+.topbar:not(.is-workout-header) h1{color:var(--green)!important;}
+.modal-head,#settingsModal .modal-head{color:var(--accent,var(--green))!important;}
+#settingsModal .hist-section-label svg,#settingsModal .hist-panel>.add-ex.small2 svg{color:var(--accent,var(--green))!important;}
+.a11y-setting-row input:checked,#settingsModal .a11y-setting-row input:checked,#settingsModal .theme-setting-row input:checked{background:var(--accent,var(--green))!important;}
+.sync-update-banner,.app-update-banner{border-color:var(--accent,var(--green))!important;}
+.sync-update-banner button{border-color:var(--accent,var(--green))!important;color:var(--accent,var(--green))!important;}
+.sync-update-banner button:last-child,.app-update-banner button{background:var(--accent,var(--green))!important;color:#0D0D0D!important;}
+.day-complete-exercise{background:var(--accent,var(--green))!important;border-color:var(--accent,var(--green))!important;}
+.sticky-focus-toggle.active{border-color:var(--accent,var(--green))!important;color:var(--accent,var(--green))!important;}
+.tool-btn-featured{background:color-mix(in srgb,var(--accent,var(--green)) 14%,var(--panel))!important;border-color:var(--accent,var(--green))!important;color:var(--accent,var(--green))!important;}
+.progress-altro .tool-btn-featured{color:var(--accent,var(--green))!important;}
+.hist-edit-btn.active,.exlib-group-chip.active{background:var(--accent,var(--green))!important;border-color:var(--accent,var(--green))!important;color:#0D0D0D!important;}
+.link-btn,.combo-add,.exercise-history-latest{color:var(--accent,var(--green))!important;}
+.cal-cell.today{border-color:var(--accent,var(--green))!important;}
+.plate-chip{background:var(--accent,var(--green))!important;}
+.pr-toast{background:var(--accent,var(--green))!important;}
+.celebration-card{border-color:var(--accent,var(--green))!important;}
+.celebration-icon,.celebration-label,.finish-recap-prs{color:var(--accent,var(--green))!important;}
+.finish-workout-overlay .finish-modal{border-color:var(--accent,var(--green))!important;box-shadow:0 18px 54px rgba(0,0,0,.62),0 0 26px color-mix(in srgb,var(--accent,var(--green)) 25%,transparent)!important;}
+.onb-tip-new{border-color:var(--accent,var(--green))!important;box-shadow:0 0 0 1px var(--accent,var(--green))!important;}
+.onb-new-badge,.onb-primary-action{background:var(--accent,var(--green))!important;}
+.onb-step-count i.active{background:var(--accent,var(--green))!important;}
+.onb-hero-icon{border-color:color-mix(in srgb,var(--accent,var(--green)) 34%,rgba(255,255,255,.12))!important;background:color-mix(in srgb,var(--accent,var(--green)) 10%,transparent)!important;color:var(--accent,var(--green))!important;}
+.onb-text-action{color:var(--accent,var(--green))!important;}
+.viridis-option[aria-current=true]{border-color:var(--accent,var(--green))!important;}
+.viridis-option:active,.viridis-option.is-selected{background:var(--accent,var(--green))!important;border-color:var(--accent,var(--green))!important;}
+.viridis-dialog .viridis-primary{background:var(--accent,var(--green))!important;border-color:var(--accent,var(--green))!important;}
+.viridis-input{caret-color:var(--accent,var(--green))!important;}
+.viridis-dialog :focus-visible{outline-color:var(--accent,var(--green))!important;}
+.viridis-toast{border-color:var(--accent,var(--green))!important;}
+.load-reminder-chip.has-reminder{background:color-mix(in srgb,var(--accent,var(--green)) 12%,transparent)!important;color:var(--accent,var(--green))!important;border-color:color-mix(in srgb,var(--accent,var(--green)) 30%,transparent)!important;}
+.exercise-history-trend-row small{color:var(--accent,var(--green))!important;}
+.dcp-slider input{accent-color:var(--accent,var(--green));}
+.day-management-sheet .day-finish-action{color:var(--accent,var(--green))!important;}
+.flow-edit-done{background:var(--accent,var(--green))!important;}
+/* Logo e nome: colore originale verde, sempre */
+.viridis-logo-word{color:var(--text)!important;}
+body.theme-light .viridis-logo-word{color:#15200c!important;}
+body.theme-light .home-block-week,body.theme-light .home-suggested-label{color:color-mix(in srgb,var(--accent,var(--green)) 78%,#182118)!important;}
+body.theme-light .account-btn.logged-in{border-color:var(--accent,var(--green))!important;color:color-mix(in srgb,var(--accent,var(--green)) 78%,#182118)!important;}
+body.theme-light .topbar.is-workout-header h1{color:color-mix(in srgb,var(--accent,var(--green)) 78%,#182118)!important;}
