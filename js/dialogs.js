@@ -247,25 +247,24 @@ function ViridisFieldError(input, message){
   }, {once:true});
   input.focus();
 }
-const viridisToastQueue = [];
-let viridisToastActive = false;
+let viridisToastTimer = null;
+function ViridisToastDismiss(){
+  clearTimeout(viridisToastTimer); viridisToastTimer = null;
+  document.querySelectorAll('.viridis-toast').forEach(el => el.remove());
+}
 function ViridisToast(message){
-  viridisToastQueue.push(String(message));
-  if(viridisToastActive) return;
-  function next(){
-    const text = viridisToastQueue.shift();
-    if(text === undefined){ viridisToastActive = false; return; }
-    viridisToastActive = true;
-    const el = document.createElement('div');
-    el.className = 'viridis-toast';
-    if(/errore|non valid|non support|permesso negato|devi prima|non riesco|già collegato|deve essere/i.test(text)) el.classList.add('is-error');
-    el.setAttribute('role', 'status');
-    el.setAttribute('aria-live', 'polite');
-    document.body.append(el);
-    el.textContent = text;
-    setTimeout(() => { el.remove(); next(); }, Math.min(10000, Math.max(3500, text.length * 55)));
-  }
-  next();
+  const text = String(message);
+  // Un solo toast alla volta: i tocchi ripetuti lo sostituiscono, non si
+  // accodano (prima la coda lo teneva fisso in alto a oltranza).
+  ViridisToastDismiss();
+  const el = document.createElement('div');
+  el.className = 'viridis-toast';
+  if(/errore|non valid|non support|permesso negato|devi prima|non riesco|già collegato|deve essere/i.test(text)) el.classList.add('is-error');
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.textContent = text;
+  document.body.append(el);
+  viridisToastTimer = setTimeout(ViridisToastDismiss, 2600);
 }
 
 const viridisSelectButtons = new WeakMap();

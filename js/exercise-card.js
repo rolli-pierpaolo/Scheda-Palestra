@@ -977,7 +977,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
       ${isCompletedGroup?'completed-week':''}
       ${isFutureGroup?'future-week':''}"
       style="background:${accent.d}"
-      ${isFutureGroup ? `onclick="ViridisToast('Settimana futura ${w+1}: bloccata. Doppio tocco per entrare e modificare.')" ondblclick="confirmOpenFutureWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+      ${isFutureGroup ? `onclick="futureWeekTap(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
 
         <span>
@@ -1162,8 +1162,20 @@ function renderWeekQuickSummary(exi, w, ex, partnerExi){
 }
 
 
+let classicFutureLastTap = {key:null, t:0};
+function futureWeekTap(btn,key,w){
+  const now=Date.now();
+  if(classicFutureLastTap.key===key && now-classicFutureLastTap.t<600){ classicFutureLastTap={key:null,t:0}; confirmOpenFutureWeek(btn,key,w); return; }
+  classicFutureLastTap={key, t:now};
+  ViridisToast('Settimana futura '+(w+1)+': bloccata. Tocca due volte per entrare e modificare.');
+}
+let classicFutureDialogOpen = false;
 async function confirmOpenFutureWeek(btn,key,w){
+  if(classicFutureDialogOpen) return;
+  classicFutureDialogOpen = true;
+  if(typeof ViridisToastDismiss==='function') ViridisToastDismiss();
   const ok=await ViridisConfirmDialog('Settimana futura: la settimana '+(w+1)+' non è ancora iniziata. Vuoi entrare per apportare modifiche?', {title:'Settimana futura', acceptLabel:'Entra e modifica'});
+  classicFutureDialogOpen = false;
   if(!ok) return;
   if(btn.classList.contains('collapsed')) toggleWeek(btn,key,w);
 }
@@ -2219,7 +2231,7 @@ const isFutureWeek = w > state.currentWeek;
   ${isCompletedGroup?'completed-week':''}
   ${isFutureGroup?'future-week':''}"
   style="background:${accent.d}"
-  ${isFutureGroup ? `onclick="ViridisToast('Settimana futura ${w+1}: bloccata. Doppio tocco per entrare e modificare.')" ondblclick="confirmOpenFutureWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+  ${isFutureGroup ? `onclick="futureWeekTap(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
     <span>
 

@@ -26,7 +26,7 @@ body.flow-overview{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 .flow-ov-foot button,.flow-ex-nav button,.flow-ex-actions button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:12px 6px;font:inherit;font-weight:700;font-size:13px}
 .flow-ov-foot .flow-primary,.flow-ex-nav .flow-primary{background:var(--accent,var(--green));color:#0D0D0D;border-color:transparent}
 .flow-ex-nav button:disabled{opacity:.35}
-.flow-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:99px;padding:8px 12px;font:inherit;font-weight:700}
+.flow-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:50%;width:42px;height:42px;padding:0;font:inherit;font-size:21px;font-weight:800;line-height:1;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .flow-ex-head>span{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;text-align:right}
 .flow-ex-title{margin:0;font-family:var(--font-display);text-transform:uppercase;font-size:25px;line-height:1.05;flex:none}
 .flow-ex-sub{margin:0;color:var(--accent,var(--green));font-weight:700;font-size:13px;flex:none}
@@ -96,7 +96,7 @@ body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{colo
 .flow-compare-out{flex:none;text-align:center;color:var(--muted);font-size:14px;font-weight:700;border:1px dashed var(--line);border-radius:13px;padding:9px 8px}
 .flow-compare-out b{color:var(--accent,var(--green))}
 .flow-week-sel{display:flex;gap:6px;flex:none}
-.flow-week-sel button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:5px 2px;font:inherit;font-size:12px;font-weight:800}
+.flow-week-sel button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:5px 2px;font:inherit;font-size:12px;font-weight:800}
 .flow-week-sel button.sel{background:var(--accent,var(--green));color:#0D0D0D;border-color:transparent}
 .flow-week-sel button.locked{opacity:.45}
 /* Home tutto in uno schermo telefono, niente scroll */

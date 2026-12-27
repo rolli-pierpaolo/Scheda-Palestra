@@ -10,10 +10,27 @@ let flowWeek = null; // settimana mostrata in panoramica/esecuzione (null = in c
 let flowCompareKey = null; // confronto aperto nella card serie corrente
 let flowFutureConfirmedWeek = null; // settimana futura aperta solo dopo doppio tocco + conferma
 function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null) return cur; if(flowWeek>cur && flowWeek!==flowFutureConfirmedWeek) return cur; return Math.max(0,flowWeek); }
-function flowSelectWeek(w){ const cur=state.currentWeek||0; if(w>cur && w!==flowFutureConfirmedWeek){ ViridisToast('Settimana futura '+(w+1)+': bloccata. Doppio tocco per entrare e modificare.'); return; } flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
+let flowFutureLastTap = {w:-1, t:0};
+function flowSelectWeek(w){ const cur=state.currentWeek||0;
+  if(w>cur && w!==flowFutureConfirmedWeek){
+    // Doppio tocco rilevato a mano sui click: su iOS ondblclick non arriva
+    // in modo affidabile al tocco, quindi niente ondblclick.
+    const now=Date.now();
+    if(flowFutureLastTap.w===w && now-flowFutureLastTap.t<600){ flowFutureLastTap={w:-1,t:0}; flowOpenFutureWeek(w); return; }
+    flowFutureLastTap={w, t:now};
+    ViridisToast('Settimana futura '+(w+1)+': bloccata. Tocca due volte per entrare e modificare.');
+    return;
+  }
+  flowFutureLastTap={w:-1,t:0};
+  flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
+let flowFutureDialogOpen = false;
 async function flowOpenFutureWeek(w){
   const cur=state.currentWeek||0; if(w<=cur){ flowSelectWeek(w); return; }
+  if(flowFutureDialogOpen) return;
+  flowFutureDialogOpen = true;
+  if(typeof ViridisToastDismiss==='function') ViridisToastDismiss();
   const ok=await ViridisConfirmDialog('Settimana futura: la settimana '+(w+1)+' non è ancora iniziata. Vuoi entrare per apportare modifiche?', {title:'Settimana futura', acceptLabel:'Entra e modifica'});
+  flowFutureDialogOpen = false;
   if(!ok) return; // annullando resta fuori
   flowFutureConfirmedWeek=w; flowWeek=w; flowDeleteBlock=null; flowScreen='overview'; renderActive();
 }
@@ -50,11 +67,50 @@ renderActiveInner = function(){
   document.body.classList.toggle('flow-exec',flowScreen==='exec');
   document.body.classList.toggle('flow-overview',flowScreen!=='exec');
   main.innerHTML = flowScreen==='exec' ? flowExecHtml(day,a) : flowOverviewHtml(day,a);
-  if(flowScreen!=='exec') flowBindOverviewLongPress();
+  if(flowScreen!=='exec') flowBindOverviewLongPress(); else flowBindSwipeBack();
   updateBlockFinishTab(); updateWorkoutTopbarTitle();
   window.scrollTo({top:0,behavior:'instant'});
 };
 function flowGoOverview(){ flowScreen='overview'; renderActive(); }
+// Swipe a destra (dal bordo sinistro o fluido) per tornare alla lista
+// esercizi del giorno, con la schermata che segue il dito.
+function flowBindSwipeBack(){
+  const el=document.querySelector('.flow-exec'); if(!el || el.dataset.swipeBound) return;
+  el.dataset.swipeBound='1';
+  let sx=0, sy=0, dx=0, t0=0, tracking=false, horizontal=false;
+  el.addEventListener('touchstart', e=>{
+    if(e.touches.length!==1) return;
+    if(e.target.closest('input,textarea,select')) return;
+    if(document.querySelector('.viridis-dialog-overlay,#exContextMenu,#flowEditExercise')) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=0; t0=Date.now(); tracking=true; horizontal=false;
+    el.style.transition='none';
+  }, {passive:true});
+  el.addEventListener('touchmove', e=>{
+    if(!tracking) return;
+    const x=e.touches[0].clientX, y=e.touches[0].clientY;
+    dx=x-sx; const dy=y-sy;
+    if(!horizontal && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.4 && dx>0) horizontal=true;
+    if(horizontal){
+      if(e.cancelable) e.preventDefault();
+      el.style.transform='translateX('+Math.max(0,dx)+'px)';
+      el.style.opacity=String(Math.max(.55, 1-dx/700));
+    }
+  }, {passive:false});
+  const end=()=>{
+    if(!tracking) return; tracking=false;
+    const dt=Math.max(1,Date.now()-t0), velocity=dx/dt;
+    el.style.transition='transform .22s ease, opacity .22s ease';
+    if(horizontal && (dx>90 || (dx>45 && velocity>0.45))){
+      el.style.transform='translateX(100%)'; el.style.opacity='0.4';
+      setTimeout(flowGoOverview, 180);
+    } else {
+      el.style.transform=''; el.style.opacity='';
+    }
+    dx=0; horizontal=false;
+  };
+  el.addEventListener('touchend', end, {passive:true});
+  el.addEventListener('touchcancel', end, {passive:true});
+}
 function flowOpenExercise(exi){ activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
 function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
 function flowBlockOf(day,exi){ return computeExerciseBlocks(day).find(b=>b.includes(exi))||[exi]; }
@@ -77,7 +133,7 @@ function flowOverviewHtml(day,a){
   const w=flowWeekIdx(), blocks=computeExerciseBlocks(day);
   const progress={total:blocks.length,done:blocks.filter(b=>flowBlockStatus(day,b,w)==='done').length};
   const nWeeks=state.weeksPerBlock||4, curW=state.currentWeek||0;
-  const weekSel='<div class="flow-week-sel" role="group" aria-label="Settimana">'+Array.from({length:nWeeks},(_,i)=>`<button type="button" class="${i===w?'sel':''} ${i>curW?'locked':''}" onclick="flowSelectWeek(${i})" ${i>curW?`ondblclick="flowOpenFutureWeek(${i})"`:''} aria-label="Settimana ${i+1}${i>curW?', futura bloccata, doppio tocco per modificare':i===curW?', in corso':''}" aria-pressed="${i===w}">${i>curW?'🔒 ':''}S${i+1}</button>`).join('')+'</div>';
+  const weekSel='<div class="flow-week-sel" role="group" aria-label="Settimana">'+Array.from({length:nWeeks},(_,i)=>`<button type="button" class="${i===w?'sel':''} ${i>curW?'locked':''}" onclick="flowSelectWeek(${i})" aria-label="Settimana ${i+1}${i>curW?', futura bloccata, doppio tocco per modificare':i===curW?', in corso':''}" aria-pressed="${i===w}">${i>curW?'🔒 ':''}S${i+1}</button>`).join('')+'</div>';
   const rows=blocks.map((block,bi)=>{
     const names=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
     const linked=block.length>1;
@@ -146,7 +202,7 @@ function flowExecHtml(day,a){
   const allDone=doneCount===seq.length;
   return `<section class="flow-exec" style="--accent:${a.c}">
     <header class="flow-ex-head">
-      <button type="button" class="flow-back" onclick="flowGoOverview()">← Panoramica</button>
+      <button type="button" class="flow-back" onclick="flowGoOverview()" aria-label="Torna alla lista esercizi">←</button>
       <span>${escapeHtml(day.name||'')} · ${bi+1} di ${blocks.length}</span>
       <span class="flow-head-btns"><button type="button" class="flow-icon-btn" onclick="flowOpenEditExercise(${block[0]},${w}${linked?','+block[1]:''})" aria-label="Modifica esercizio" title="Modifica esercizio">✎</button><button type="button" class="flow-icon-btn" onclick="openExerciseContextMenu(${block[0]},'${escapeJs(day.esercizi[block[0]].nome||'')}',${w}${linked?','+block[1]:''})" aria-label="Impostazioni esercizio" title="Impostazioni esercizio">⋯</button></span>
     </header>

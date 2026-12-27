@@ -2183,6 +2183,8 @@ test('nuovo flusso: matita modifica nome/serie/reps, tre puntini impostazioni', 
   ]}]};
   window.flowOpenExercise(0);
   let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('class="flow-back"') && html.includes('aria-label="Torna alla lista esercizi">←</button>') && !html.includes('← Panoramica'), 'in alto solo freccia indietro');
+  assert.strictEqual(typeof window.flowBindSwipeBack, 'function', 'swipe indietro presente');
   assert.ok(html.includes('aria-label="Modifica esercizio"') && html.includes('flowOpenEditExercise(0,0)'), 'matita apre modifica');
   assert.ok(html.includes('aria-label="Impostazioni esercizio"') && html.includes('openExerciseContextMenu(0,'), 'tre puntini accanto aprono impostazioni');
   window.flowOpenEditExercise(0,0);
@@ -2217,18 +2219,25 @@ test('zoom disabilitato e settimana futura solo con doppio tocco + conferma', as
   ]}]};
   window.renderActive();
   let html = window.document.getElementById('viewActive').innerHTML;
-  assert.ok(html.includes('ondblclick="flowOpenFutureWeek(1)"'), 'doppio tocco settimana futura');
-  window.flowSelectWeek(1); // singolo tocco: resta fuori
+  assert.ok(!html.includes('ondblclick'), 'niente ondblclick: iOS non lo manda al tocco');
+  window.flowSelectWeek(1); // singolo tocco: resta fuori, toast visibile
   html = window.document.getElementById('viewActive').innerHTML;
   assert.ok(html.includes('Settimana 1 ·') && !html.includes('futura · modifiche'), 'singolo tocco bloccato');
-  const p = window.flowOpenFutureWeek(1); // doppio tocco: chiede conferma
+  assert.strictEqual(window.document.querySelectorAll('.viridis-toast').length, 1, 'un solo toast');
+  window.ViridisToast('x'); window.ViridisToast('y'); window.ViridisToast('z');
+  assert.strictEqual(window.document.querySelectorAll('.viridis-toast').length, 1, 'toast non accumulato');
+  await new Promise(r=>setTimeout(r,2800));
+  assert.strictEqual(window.document.querySelectorAll('.viridis-toast').length, 0, 'toast sparisce da solo');
+  window.flowSelectWeek(1); // primo tocco del doppio tocco
+  window.flowSelectWeek(1); // secondo tocco entro 600ms: chiede conferma
+  const p = Promise.resolve();
   await new Promise(r=>setTimeout(r,50));
   const dlg = window.document.body.innerHTML;
   assert.ok(dlg.includes('Settimana futura') && dlg.includes('Entra e modifica'), 'notifica/conferma settimana futura');
   const btns=[...window.document.querySelectorAll('button')];
   const accept=btns.find(b=>b.textContent.trim()==='Entra e modifica');
   assert.ok(accept,'tasto conferma presente'); accept.click();
-  await p;
+  await p; await new Promise(r=>setTimeout(r,350));
   html = window.document.getElementById('viewActive').innerHTML;
   assert.ok(html.includes('Settimana 2 · futura · modifiche'), 'dopo conferma entra nella settimana futura');
 });
