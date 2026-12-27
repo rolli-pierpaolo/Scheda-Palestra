@@ -11,8 +11,8 @@ section.flow-exec.sets-many .flow-complete{padding:11px}
 body.flow-overview{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #viewActive:has(.flow-overview),#viewActive:has(.flow-exec){padding:10px 12px}
 section.flow-overview,section.flow-exec{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow:hidden}
-section.flow-overview{height:calc(100dvh - 190px);min-height:420px}
-section.flow-exec{height:calc(100dvh - 20px - env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+section.flow-overview{height:calc(100dvh - 190px - env(safe-area-inset-bottom));min-height:420px}
+section.flow-exec{height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 .flow-ov-head,.flow-ex-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 .flow-ov-head h2{margin:0;font-family:var(--font-display);text-transform:uppercase;font-size:24px;line-height:1.05}
 .flow-ov-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
