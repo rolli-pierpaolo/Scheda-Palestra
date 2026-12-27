@@ -199,7 +199,7 @@ function flowExecHtml(day,a){
       const done=flowSetDone(exi,w,si);
       return `<div class="flow-set equal ${done?'done':''}" data-flow-set="${idx}">
         <div class="flow-equal-info"><b>${label}</b>${pres.target?`<small>ob. ${escapeHtml(pres.target)}</small>`:''}${done?'<em>✓ Fatta</em>':''}</div>
-        <label class="flow-equal-field"><span>KG</span><input type="text" class="set-input flow-equal-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr})"></label>
+        <label class="flow-equal-field"><span>KG</span><input type="text" class="set-input flow-equal-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr});flowRefreshSoon()"></label>
         <span class="flow-equal-x">×</span>
         <label class="flow-equal-field"><span>REPS</span><input type="text" class="set-input flow-equal-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
         ${renderMaxEntries(ex,exi,w,si,false,false)}
@@ -208,12 +208,13 @@ function flowExecHtml(day,a){
     if(idx===curIdx && !flowSetDone(exi,w,si)){
       const record=getRecordForExercise(ex.nome), recordAttr=record?record.peso:'null';
       const maxHtml=renderMaxEntries(ex,exi,w,si,false,true);
-      return `<div class="flow-set current" data-flow-set="${idx}">
+      const maxCount=maxEntriesAfter(ex,w,si).length;
+      return `<div class="flow-set current${maxCount?` has-max max-count-${maxCount}`:''}" data-flow-set="${idx}">
         <div class="flow-set-head"><b>${label}</b><span class="flow-now">ORA</span></div>
         ${linked?`<div class="flow-now-do">Ora fai: ${escapeHtml(ex.nome||'')} (${exi===block[0]?'A':'B'}${si+1})</div>`:''}
         ${pres.target?`<div class="flow-target">Obiettivo ${linked?(exi===block[0]?'A':'B')+(si+1):'serie '+(si+1)}: <b>${escapeHtml(pres.target)}</b>${pres.extras?` <small>${escapeHtml(pres.extras)}</small>`:''}</div>`:''}
         <div class="flow-fields">
-          <label><span>PESO KG</span><span class="flow-kg"><button type="button" class="stepper" aria-label="Riduci peso" onclick="stepSet(${exi},${w},${si},-2.5,this);flowRefreshSoon()">−</button><input type="text" class="set-input flow-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr})"><button type="button" class="stepper" aria-label="Aumenta peso" onclick="stepSet(${exi},${w},${si},2.5,this);flowRefreshSoon()">+</button></span></label>
+          <label><span>PESO KG</span><span class="flow-kg"><button type="button" class="stepper" aria-label="Riduci peso" onclick="stepSet(${exi},${w},${si},-2.5,this);flowRefreshSoon()">−</button><input type="text" class="set-input flow-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr});flowRefreshSoon()"><button type="button" class="stepper" aria-label="Aumenta peso" onclick="stepSet(${exi},${w},${si},2.5,this);flowRefreshSoon()">+</button></span></label>
           <label><span>RIPETIZIONI</span><input type="text" class="set-input flow-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
         </div>
         ${maxHtml}
@@ -309,9 +310,11 @@ function flowPreviousChip(ex,exi,w,si){
   const hasKg=String(p.peso??'').trim(), hasRip=String(p.rip??'').trim();
   if(!hasKg&&!hasRip) return '';
   const key=exi+':'+w+':'+si, open=flowCompareKey===key;
-  const chip=hasKg?`<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci i kg della settimana scorsa: ${escapeAttr(p.peso)} kg">↺ Ultima volta: <b>${escapeHtml(p.peso)} kg</b></button>`:'';
+  const curKg=String((flowSetsOf(ex,w)[si]||{}).peso??'').trim();
+  const chip=(hasKg&&!curKg)?`<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci i kg della settimana scorsa: ${escapeAttr(p.peso)} kg">↺ Ultima volta: <b>${escapeHtml(p.peso)} kg</b></button>`:'';
   const cmp=hasRip?`<button type="button" class="flow-compare-btn" aria-expanded="${open}" onclick="flowToggleCompare('${key}')">${open?'Nascondi':'Confronta'}</button>`:'';
   const out=open&&hasRip?`<div class="flow-compare-out" aria-live="polite">Settimana ${w}: <b>${escapeHtml(p.peso||'—')} kg × ${escapeHtml(p.rip)} rip</b></div>`:'';
+  if(!chip&&!cmp&&!out) return '';
   return `<div class="flow-prev-row">${chip}${cmp}</div>${out}`;
 }
 function flowToggleCompare(key){ flowCompareKey=(flowCompareKey===key?null:key); renderActive(); }

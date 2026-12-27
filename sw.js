@@ -1,6 +1,6 @@
 // Prova la rete e usa la cache se il dispositivo e offline.
 
-const CACHE_NAME = 'logbook-cache-v194';
+const CACHE_NAME = 'logbook-cache-v195';
 const CORE_ASSETS = [
   './',
   './index.html',
