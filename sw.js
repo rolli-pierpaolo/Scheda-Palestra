@@ -1,6 +1,6 @@
 // Prova la rete e usa la cache se il dispositivo e offline.
 
-const CACHE_NAME = 'logbook-cache-v178';
+const CACHE_NAME = 'logbook-cache-v179';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './fonts/orbitron.woff2',
   './css/style.css',
   './css/refinements.css',
+  './css/workout-flow.css',
   './js/bootstrap.js',
   './js/error-boundary.js',
   './js/dialogs.js',
@@ -28,6 +29,7 @@ const CORE_ASSETS = [
   './js/navigation.js',
   './js/days-modal.js',
   './js/exercise-card.js',
+  './js/workout-flow.js',
   './js/load-reminders.js',
   './js/workout-tools.js',
   './js/session-ui.js',

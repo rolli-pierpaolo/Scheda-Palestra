@@ -2097,6 +2097,41 @@ test('un giorno corrotto non blocca app: fallback con salto ad altro giorno, Hom
   assert.notStrictEqual(window.document.getElementById('viewHist').style.display, 'none', 'Progressi deve restare raggiungibile');
 });
 
+test('nuovo flusso: panoramica, esecuzione serie corrente grande, reps per singola serie, niente recupero', () => {
+  const window = loadApp();
+  window.__bridge.flowScreen = 'overview';
+  window.__bridge.activeDayIdx = 0;
+  const sets = Array.from({length:8},()=>({peso:'',rip:''}));
+  window.__bridge.state = { weeksPerBlock:4, currentWeek:0, title:'WO test', days:[{ name:'PUSH DAY', esercizi:[
+    { nome:'Crunch al cavo', recupero:['60s','','',''], schema:['1x8-20 1x8-15 1x10-12 1x12-15 1x15-20 1x15-20 1x12-15 1x20-25','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false], sets:[sets,[],[],[]] },
+    { nome:'Pecfly', linkGroupId:'g1', linkType:'superset', recupero:['','','',''], schema:['4x10-12','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false], sets:[Array.from({length:4},()=>({peso:'',rip:''})),[],[],[]] },
+    { nome:'Push down', linkGroupId:'g1', linkType:'superset', recupero:['','','',''], schema:['4x12-15','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false], sets:[Array.from({length:4},()=>({peso:'',rip:''})),[],[],[]] }
+  ]}]};
+  window.renderActive();
+  let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('flow-ov-row') && html.includes('Da iniziare'), 'panoramica con stati');
+  assert.ok(html.includes('Pecfly + Push down'), 'coppia unita in panoramica');
+  window.flowOpenExercise(0);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Obiettivo serie 1') && html.includes('8–20 reps'), 'obiettivo reps della singola serie');
+  assert.ok(html.includes('ob. 8–15 reps'), 'serie 2 obiettivo diverso');
+  assert.ok(!/recupero|timer/i.test(html), 'niente recupero/timer');
+  assert.strictEqual(window.document.querySelectorAll('.flow-set.small').length, 7, '8 serie: 1 grande + 7 piccole');
+  window.updateSet(0,0,0,'peso','40'); window.updateSet(0,0,0,'rip','12');
+  window.flowCompleteSet(0,0,0);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('40 kg × 12'), 'serie fatta piccola con valori');
+  assert.ok(html.includes('Obiettivo serie 2'), 'prossima serie grande');
+  window.flowOpenExercise(1);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Ora fai: Pecfly (A1)'), 'superset alternato A1');
+  window.updateSet(1,0,0,'peso','45'); window.updateSet(1,0,0,'rip','12');
+  window.flowCompleteSet(1,0,0);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Ora fai: Push down (B1)'), 'dopo A1 tocca B1');
+  assert.strictEqual(window.__bridge.state.days[0].esercizi[2].sets[0][0].rip, '', 'dati salvati per esercizio singolo');
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for(const t of tests){

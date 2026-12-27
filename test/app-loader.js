@@ -56,6 +56,7 @@ function loadApp(storage = {}){
       get weekDoneConfirmTarget(){ return weekDoneConfirmTarget; }, set weekDoneConfirmTarget(v){ weekDoneConfirmTarget = v; },
       get activeDayIdx(){ return activeDayIdx; }, set activeDayIdx(v){ activeDayIdx = v; },
       get activeExerciseIdx(){ return activeExerciseIdx; }, set activeExerciseIdx(v){ activeExerciseIdx = v; },
+      get flowScreen(){ return flowScreen; }, set flowScreen(v){ flowScreen = v; },
       get workoutInProgress(){ return workoutInProgress; }, set workoutInProgress(v){ workoutInProgress = v; },
       get accessibilityPrefs(){ return accessibilityPrefs; }, set accessibilityPrefs(v){ accessibilityPrefs = v; },
       get viewingSharedOwnerId(){ return viewingSharedOwnerId; }, set viewingSharedOwnerId(v){ viewingSharedOwnerId = v; },
@@ -70,6 +71,8 @@ function loadApp(storage = {}){
     };
   `;
   window.document.head.appendChild(bridgeScript);
+  // I test storici verificano la vista classica (settimane/dettagli); il nuovo flusso ha test dedicati.
+  window.__bridge.flowScreen = 'classic';
 
   return window;
 }

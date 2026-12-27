@@ -1,0 +1,172 @@
+// Nuovo flusso Allenamento (2026-12-27): panoramica giornata -> esecuzione
+// singolo esercizio in uno schermo. I dati restano quelli esistenti:
+// esercizi singoli, uniti solo da linkGroupId (jump set/superserie alternati
+// in allenamento, salvati per esercizio singolo). Niente timer recupero.
+let flowScreen = 'overview'; // 'overview' | 'exec' | 'classic'
+let flowDayKey = null;
+try{ if(typeof restPreferences!=='undefined' && restPreferences.enabled){ restPreferences.enabled=false; saveRestPreferences(); } }catch(e){}
+try{ if(typeof stopWorkoutRest==='function') stopWorkoutRest(); }catch(e){}
+
+const _renderActiveInnerClassic = renderActiveInner;
+renderActiveInner = function(){
+  const day = state.days[activeDayIdx];
+  const key = activeDayIdx+':'+(state.currentWeek||0);
+  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; if(!first && flowScreen!=='classic') flowScreen='overview'; }
+  if(reorderMode || editingExerciseIdx!==null || flowScreen==='classic' || !day || !day.esercizi.length){
+    document.body.classList.remove('flow-exec','flow-overview');
+    _renderActiveInnerClassic();
+    if(flowScreen==='classic' && day && day.esercizi.length){
+      const main=document.getElementById('viewActive');
+      const bar=document.createElement('div');bar.className='flow-classic-bar';
+      bar.innerHTML='<button type="button" onclick="flowGoOverview()">← Panoramica giornata</button>';
+      main.prepend(bar);
+    }
+    return;
+  }
+  prepareWorkoutIdentity();
+  if(typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
+  day.esercizi.forEach(ex=>{ if(syncMaxLayoutsForward(ex)) saveState(); });
+  const a=dayAccent(day,activeDayIdx);
+  updateThemeColor();
+  const main=document.getElementById('viewActive');
+  main.style.setProperty('--accent',a.c);
+  document.body.style.setProperty('--water-base',darkenColor(a.c,0.10));
+  document.body.style.setProperty('--water-mid',darkenColor(a.c,0.55));
+  document.body.style.setProperty('--water-glow',darkenColor(a.c,0.85));
+  activeExerciseIdx=resolveActiveExerciseIdx(day); saveActivePos();
+  document.body.classList.toggle('flow-exec',flowScreen==='exec');
+  document.body.classList.toggle('flow-overview',flowScreen!=='exec');
+  main.innerHTML = flowScreen==='exec' ? flowExecHtml(day,a) : flowOverviewHtml(day,a);
+  updateBlockFinishTab(); updateWorkoutTopbarTitle();
+  window.scrollTo({top:0,behavior:'instant'});
+};
+function flowGoOverview(){ flowScreen='overview'; renderActive(); }
+function flowOpenExercise(exi){ activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
+function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
+function flowBlockOf(day,exi){ return computeExerciseBlocks(day).find(b=>b.includes(exi))||[exi]; }
+function flowSetsOf(ex,w){ const s=ex.sets&&ex.sets[w]; return (s&&s.length)?s:[{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}]; }
+function flowSetDone(exi,w,si){ return seriesUIFinished(seriesUIEntries(exi,w,si)); }
+function flowSequence(day,block,w){
+  const max=Math.max(...block.map(i=>flowSetsOf(day.esercizi[i],w).length));
+  const seq=[];
+  for(let si=0;si<max;si++) for(const exi of block){ if(si<flowSetsOf(day.esercizi[exi],w).length) seq.push({exi,si}); }
+  return seq;
+}
+function flowBlockStatus(day,block,w){
+  const closed=block.every(i=>{const ex=day.esercizi[i];return (ex.weekDone&&ex.weekDone[w])||(ex.weekSkipped&&ex.weekSkipped[w]);});
+  if(closed) return 'done';
+  const seq=flowSequence(day,block,w);
+  const started=seq.some(({exi,si})=>flowSetDone(exi,w,si)||String(flowSetsOf(day.esercizi[exi],w)[si].rip??'').trim());
+  return started?'doing':'todo';
+}
+function flowOverviewHtml(day,a){
+  const w=state.currentWeek||0, blocks=computeExerciseBlocks(day);
+  const progress=computeDayProgress(day);
+  const rows=blocks.map((block,bi)=>{
+    const names=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
+    const linked=block.length>1;
+    const nSets=flowSequence(day,block,w).length;
+    const st=flowBlockStatus(day,block,w);
+    const stLabel=st==='done'?'✓ Completato':st==='doing'?'In corso':'Da iniziare';
+    return `<button type="button" class="flow-ov-row ${st}" onclick="flowOpenExercise(${block[0]})" aria-label="Apri ${escapeAttr(day.esercizi[block[0]].nome||'esercizio')}">
+      <span class="flow-ov-pos">${String(bi+1).padStart(2,'0')}</span>
+      <span class="flow-ov-main"><b>${names}</b><small>${linked?escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))+' · ':''}${nSets} serie · reps per serie</small></span>
+      <span class="flow-ov-status">${stLabel}</span></button>`;
+  }).join('');
+  const suggestedIdx=computeSuggestedDayIdx();
+  const switchHtml=activeDayIdx!==suggestedIdx?`<button class="switch-training-pill" onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">${ICON_WARNING} Previsto: ${escapeHtml(state.days[suggestedIdx].name)} — tocca per fare ${escapeHtml(day.name)} oggi</button>`:'';
+  return `<section class="flow-overview" style="--accent:${a.c}">
+    <header class="flow-ov-head">
+      <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1} · ${progress.done}/${progress.total} esercizi completati</p></div>
+      <button type="button" class="flow-icon-btn" onclick="openDayManagementMenu()" aria-label="Opzioni giornata">⋯</button>
+    </header>
+    <div class="flow-ov-track"><span style="width:${progress.total?Math.round(progress.done/progress.total*100):0}%"></span></div>
+    ${switchHtml}
+    <div class="flow-ov-list">${rows}</div>
+    <footer class="flow-ov-foot">
+      <button type="button" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button>
+      <button type="button" onclick="flowOpenClassic()">Settimane e dettagli</button>
+      <button type="button" class="flow-primary" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button>
+    </footer></section>`;
+}
+function flowExecHtml(day,a){
+  const w=state.currentWeek||0, blocks=computeExerciseBlocks(day);
+  const block=flowBlockOf(day,activeExerciseIdx);
+  const bi=blocks.findIndex(b=>b[0]===block[0]);
+  const seq=flowSequence(day,block,w);
+  const doneCount=seq.filter(({exi,si})=>flowSetDone(exi,w,si)).length;
+  let curIdx=seq.findIndex(({exi,si})=>!flowSetDone(exi,w,si));
+  if(curIdx<0) curIdx=seq.length-1;
+  const linked=block.length>1;
+  const title=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
+  const items=seq.map(({exi,si},idx)=>{
+    const ex=day.esercizi[exi], s=flowSetsOf(ex,w)[si];
+    const pres=getSetPrescription(ex.schema&&ex.schema[w],si);
+    const label=linked?`${exi===block[0]?'A':'B'}${si+1} · ${escapeHtml(ex.nome||'')}`:`Serie ${si+1}`;
+    if(idx===curIdx && !flowSetDone(exi,w,si)){
+      const record=getRecordForExercise(ex.nome), recordAttr=record?record.peso:'null';
+      const maxHtml=renderMaxEntries(ex,exi,w,si,false,true);
+      return `<div class="flow-set current" data-flow-set="${idx}">
+        <div class="flow-set-head"><b>${label}</b><span class="flow-now">ORA</span></div>
+        ${linked?`<div class="flow-now-do">Ora fai: ${escapeHtml(ex.nome||'')} (${exi===block[0]?'A':'B'}${si+1})</div>`:''}
+        ${pres.target?`<div class="flow-target">Obiettivo ${linked?(exi===block[0]?'A':'B')+(si+1):'serie '+(si+1)}: <b>${escapeHtml(pres.target)}</b>${pres.extras?` <small>${escapeHtml(pres.extras)}</small>`:''}</div>`:''}
+        <div class="flow-fields">
+          <label><span>PESO KG</span><span class="flow-kg"><button type="button" class="stepper" aria-label="Riduci peso" onclick="stepSet(${exi},${w},${si},-2.5,this);flowRefreshSoon()">−</button><input type="text" class="set-input flow-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr})"><button type="button" class="stepper" aria-label="Aumenta peso" onclick="stepSet(${exi},${w},${si},2.5,this);flowRefreshSoon()">+</button></span></label>
+          <label><span>RIPETIZIONI</span><input type="text" class="set-input flow-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
+        </div>
+        ${maxHtml}
+        <div class="flow-compare">${renderPreviousSetButton(ex,exi,w,si)}</div>
+        <button type="button" class="flow-complete" onclick="flowCompleteSet(${exi},${w},${si})">✓ Completa serie</button>
+      </div>`;
+    }
+    const done=flowSetDone(exi,w,si);
+    return `<button type="button" class="flow-set small ${done?'done':''}" onclick="flowReopenOrFocus(${exi},${w},${si})">
+      <b>${label}</b><span>${done?`${escapeHtml(s.peso)} kg × ${escapeHtml(s.rip)}${pres.target?' / ob. '+escapeHtml(pres.target.replace(' reps','')):''}`:(pres.target?'ob. '+escapeHtml(pres.target):'')}</span>
+      <em>${done?'✓ Fatta':'In attesa'}</em></button>`;
+  }).join('');
+  const prev=bi>0?blocks[bi-1][0]:null, next=bi<blocks.length-1?blocks[bi+1][0]:null;
+  const allDone=doneCount===seq.length;
+  return `<section class="flow-exec" style="--accent:${a.c}">
+    <header class="flow-ex-head">
+      <button type="button" class="flow-back" onclick="flowGoOverview()">← Panoramica</button>
+      <span>${escapeHtml(day.name||'')} · ${bi+1} di ${blocks.length}</span>
+      <button type="button" class="flow-icon-btn" onclick="openExerciseContextMenu(${block[0]},'${escapeJs(day.esercizi[block[0]].nome||'')}',${w}${linked?','+block[1]:''})" aria-label="Opzioni esercizio">✎</button>
+    </header>
+    <h2 class="flow-ex-title">${title}</h2>
+    ${linked?`<p class="flow-ex-sub">${escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))} · alterna A1 → B1 → A2 → B2</p>`:''}
+    <div class="flow-ex-meta"><span><b>${seq.length}</b> SERIE</span><span><b>${doneCount}/${seq.length}</b> FATTE</span><button type="button" onclick="flowOpenClassic()">Settimane</button></div>
+    <div class="flow-sets">${items}</div>
+    ${allDone?`<div class="flow-all-done">✓ Tutte le serie fatte</div>`:''}
+    <div class="flow-ex-actions">
+      <button type="button" onclick="toggleWeekSkipped(${block[0]},${w})${linked?`;toggleWeekSkipped(${block[1]},${w})`:''}">Salta esercizio</button>
+      <button type="button" onclick="toggleWeekDone(${block[0]},${w})${linked?`;toggleWeekDone(${block[1]},${w})`:''}">Completa esercizio</button>
+    </div>
+    <footer class="flow-ex-nav">
+      <button type="button" ${prev===null?'disabled':`onclick="flowOpenExercise(${prev})"`}>← Precedente</button>
+      <button type="button" class="flow-primary" ${next===null?'disabled':`onclick="flowOpenExercise(${next})"`}>Successivo →</button>
+    </footer></section>`;
+}
+let flowRefreshTimer=null;
+function flowRefreshSoon(){ clearTimeout(flowRefreshTimer); flowRefreshTimer=setTimeout(()=>{ if(flowScreen==='exec') renderActive(); },60); }
+function flowCompleteSet(exi,w,si){
+  prepareWorkoutIdentity();
+  if(typeof isViewingShared==='function'&&isViewingShared())return;
+  if(!document.getElementById('quickNumberBar')?.hidden||isQuickNumberTarget(document.activeElement)) finishQuickKeyboardInput();
+  const entries=seriesUIEntries(exi,w,si);
+  if(!entries.length||entries.some(s=>!String(s.rip??'').trim()||!String(s.peso??'').trim())){
+    ViridisToast('Inserisci peso e ripetizioni di tutta la serie, inclusi eventuali Max.');return;
+  }
+  entries.forEach(s=>finishedSeriesUI.set(seriesEntryKeys.get(s),`${s.peso}|${s.rip}`));
+  saveFinishedSeriesUI();
+  recordExerciseDate(state.days[activeDayIdx].esercizi[exi],w);
+  saveState(); vibrate(15);
+  const day=state.days[activeDayIdx], block=flowBlockOf(day,exi), seq=flowSequence(day,block,w);
+  const allDone=seq.every(({exi:i,si:j})=>flowSetDone(i,w,j));
+  renderActive();
+  if(allDone && !(day.esercizi[block[0]].weekDone&&day.esercizi[block[0]].weekDone[w])){
+    requestWeekDoneConfirm(block[0],w,day.esercizi[block[0]].nome);
+  }
+}
+function flowReopenOrFocus(exi,w,si){
+  if(flowSetDone(exi,w,si)){ reopenSeriesUI(exi,w,si); renderActive(); }
+}

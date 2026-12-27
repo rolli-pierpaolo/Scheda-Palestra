@@ -1271,7 +1271,7 @@ function openExerciseContextMenu(exi, exName, weekIdx, partnerExi){
       ${setActions}
       ${hasWeekContext?'<div class="ex-context-group-label">Serie Max</div>':''}${maxActions}
       <div class="ex-context-group-label">Esercizi collegati</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openLinkPicker(${exi})"><span class="ex-context-action-icon">${ICON_LINK}</span><span class="ex-context-action-copy">${exercise?.linkGroupId?'Gestisci collegamento':'Collega esercizio'}</span><span aria-hidden="true">›</span></button>
+      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openLinkPicker(${exi})"><span class="ex-context-action-icon">${ICON_LINK}</span><span class="ex-context-action-copy">${exercise?.linkGroupId?'Gestisci unione':'Unisci esercizio'}</span><span aria-hidden="true">›</span></button>
       <div class="ex-context-group-label">Strumenti</div>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openChart(${exi})"><span class="ex-context-action-icon">${ICON_CHART}</span><span>Storico e grafico progressione</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openPlateCalc(${exi})"><span class="ex-context-action-icon">${ICON_PLATE}</span><span>Calcola dischi bilanciere</span></button>
