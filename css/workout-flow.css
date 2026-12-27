@@ -57,6 +57,10 @@ body #viewActive .flow-fields input.set-input.flow-input::placeholder{font-size:
 body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{color:transparent}
 .flow-complete{flex:none;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:900;font-size:16px;background:var(--accent,var(--green));color:#0D0D0D}
 .flow-compare{flex:none}
+.flow-prev-chip{flex:none;width:100%;border:1px solid var(--accent,var(--green));background:var(--panel2);color:var(--muted);border-radius:13px;padding:11px 8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-prev-chip b{color:var(--accent,var(--green));font-size:17px}
+.flow-prev-chip small{color:var(--muted);font-size:12px;font-weight:600}
+.flow-prev-chip:active{transform:scale(.98)}
 .flow-all-done{flex:none;text-align:center;color:var(--accent,var(--green));font-weight:900}
 .flow-ex-actions{display:flex;gap:8px;flex:none}
 .flow-ex-actions button{padding:9px 6px;font-size:12px}

@@ -2132,6 +2132,31 @@ test('nuovo flusso: panoramica, esecuzione serie corrente grande, reps per singo
   assert.strictEqual(window.__bridge.state.days[0].esercizi[2].sets[0][0].rip, '', 'dati salvati per esercizio singolo');
 });
 
+test('nuovo flusso: precedente stessa serie settimana scorsa sotto i campi, tocco riempie kg e reps', () => {
+  const window = loadApp();
+  window.__bridge.flowScreen = 'overview';
+  window.__bridge.activeDayIdx = 0;
+  window.__bridge.state = { weeksPerBlock:4, currentWeek:1, title:'WO test', days:[{ name:'PUSH DAY', esercizi:[
+    { nome:'Crunch al cavo', recupero:['60s','60s','',''], schema:['3x8-20','3x8-20','',''], weekDone:[true,false,false,false], weekSkipped:[false,false,false,false],
+      sets:[[{peso:'40',rip:'12'},{peso:'42,5',rip:'10'},{peso:'45',rip:'8'}],
+            [{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}],[],[]] }
+  ]}]};
+  window.flowOpenExercise(0);
+  let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Ultima volta') && html.includes('40 kg × 12'), 'precedente serie 1 visibile senza tasto Confronta');
+  assert.ok(!html.includes('>Confronta<'), 'niente tasto Confronta nel nuovo flusso');
+  assert.ok(html.includes('ult. 42,5×10'), 'precedente anche sulle serie piccole');
+  window.flowFillPrevious(0,1,0);
+  const s = window.__bridge.state.days[0].esercizi[0].sets[1][0];
+  assert.strictEqual(s.peso, '40', 'tocco riempie i kg');
+  assert.strictEqual(s.rip, '12', 'tocco riempie le reps');
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('value="40"') && html.includes('value="12"'), 'campi riempiti a schermo');
+  window.flowCompleteSet(0,1,0);
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('42,5 kg × 10'), 'serie 2 grande mostra il suo precedente');
+});
+
 (async () => {
   let passed = 0, failed = 0;
   for(const t of tests){

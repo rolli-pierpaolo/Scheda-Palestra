@@ -117,13 +117,15 @@ function flowExecHtml(day,a){
           <label><span>RIPETIZIONI</span><input type="text" class="set-input flow-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
         </div>
         ${maxHtml}
-        <div class="flow-compare">${renderPreviousSetButton(ex,exi,w,si)}</div>
+        ${flowPreviousChip(ex,exi,w,si)}
         <button type="button" class="flow-complete" onclick="flowCompleteSet(${exi},${w},${si})">✓ Completa serie</button>
       </div>`;
     }
     const done=flowSetDone(exi,w,si);
+    const prevS=flowPrevSet(ex,w,si);
+    const prevTxt=prevS?` · ult. ${escapeHtml(prevS.peso||'—')}×${escapeHtml(prevS.rip||'—')}`:'';
     return `<button type="button" class="flow-set small ${done?'done':''}" onclick="flowReopenOrFocus(${exi},${w},${si})">
-      <b>${label}</b><span>${done?`${escapeHtml(s.peso)} kg × ${escapeHtml(s.rip)}${pres.target?' / ob. '+escapeHtml(pres.target.replace(' reps','')):''}`:(pres.target?'ob. '+escapeHtml(pres.target):'')}</span>
+      <b>${label}</b><span>${done?`${escapeHtml(s.peso)} kg × ${escapeHtml(s.rip)}${pres.target?' / ob. '+escapeHtml(pres.target.replace(' reps','')):''}`:(pres.target?'ob. '+escapeHtml(pres.target):'')}${prevTxt}</span>
       <em>${done?'✓ Fatta':'In attesa'}</em></button>`;
   }).join('');
   const prev=bi>0?blocks[bi-1][0]:null, next=bi<blocks.length-1?blocks[bi+1][0]:null;
@@ -147,6 +149,30 @@ function flowExecHtml(day,a){
       <button type="button" ${prev===null?'disabled':`onclick="flowOpenExercise(${prev})"`}>← Precedente</button>
       <button type="button" class="flow-primary" ${next===null?'disabled':`onclick="flowOpenExercise(${next})"`}>Successivo →</button>
     </footer></section>`;
+}
+// Precedente stessa serie settimana scorsa: chip sotto i campi kg/reps,
+// toccandolo riempie automaticamente peso e ripetizioni (come il vecchio
+// "↺ ultimo: X kg", ma con anche le reps).
+function flowPrevSet(ex,w,si){
+  if(w<1) return null;
+  const p=ex.sets&&ex.sets[w-1]&&ex.sets[w-1][si];
+  if(!p||(!String(p.peso??'').trim()&&!String(p.rip??'').trim())) return null;
+  return p;
+}
+function flowPreviousChip(ex,exi,w,si){
+  const p=flowPrevSet(ex,w,si);
+  if(!p) return '';
+  return `<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci settimana scorsa: ${escapeAttr(p.peso||'')} kg per ${escapeAttr(p.rip||'')} ripetizioni">↺ Ultima volta: <b>${escapeHtml(p.peso||'—')} kg × ${escapeHtml(p.rip||'—')}</b> <small>· tocca e inserisci</small></button>`;
+}
+function flowFillPrevious(exi,w,si){
+  const ex=state.days[activeDayIdx].esercizi[exi];
+  const p=flowPrevSet(ex,w,si);
+  if(!p) return;
+  const record=getRecordForExercise(ex.nome);
+  if(String(p.peso??'').trim()) updateSet(exi,w,si,'peso',String(p.peso),record?record.peso:null);
+  if(String(p.rip??'').trim()) updateSet(exi,w,si,'rip',String(p.rip));
+  if(typeof vibrate==='function') vibrate(15);
+  renderActive();
 }
 let flowRefreshTimer=null;
 function flowRefreshSoon(){ clearTimeout(flowRefreshTimer); flowRefreshTimer=setTimeout(()=>{ if(flowScreen==='exec') renderActive(); },60); }
