@@ -2185,6 +2185,10 @@ test('nuovo flusso: matita modifica nome/serie/reps, tre puntini impostazioni', 
   let html = window.document.getElementById('viewActive').innerHTML;
   assert.ok(html.includes('class="flow-back"') && html.includes('aria-label="Torna alla lista esercizi">←</button>') && !html.includes('← Panoramica'), 'in alto solo freccia indietro');
   assert.strictEqual(typeof window.flowBindSwipeBack, 'function', 'swipe indietro presente');
+  const fsSwipe = require('fs'), pathSwipe = require('path');
+  const flowSrc = fsSwipe.readFileSync(pathSwipe.join(__dirname,'..','js','workout-flow.js'),'utf8');
+  assert.ok(flowSrc.includes("querySelector('#viewActive > section.flow-exec')"), 'swipe agganciato alla sezione esercizio, non al body (schermo nero)');
+  assert.ok(!flowSrc.includes("querySelector('.flow-exec')"), 'niente selettore generico .flow-exec che prende il body');
   assert.ok(html.includes('aria-label="Modifica esercizio"') && html.includes('flowOpenEditExercise(0,0)'), 'matita apre modifica');
   assert.ok(html.includes('aria-label="Impostazioni esercizio"') && html.includes('openExerciseContextMenu(0,'), 'tre puntini accanto aprono impostazioni');
   window.flowOpenEditExercise(0,0);

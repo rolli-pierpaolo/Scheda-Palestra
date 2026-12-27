@@ -101,7 +101,8 @@ function showView(v){
       animateSuggestedWorkout();
     }
     if(v === 'hist'){
-      safeRender(typeof renderProgressOverview === 'function' ? renderProgressOverview : null);
+      // Pagina visibile subito; i calcoli Progressi dopo il primo frame.
+      requestAnimationFrame(()=>{ if(sequence===viewSwitchSequence) safeRender(typeof renderProgressOverview === 'function' ? renderProgressOverview : null); });
     }
     updateThemeColor();
     const accountBtn = document.getElementById('accountBtn');
@@ -117,7 +118,7 @@ function showView(v){
       if(shownEl){
         shownEl.style.opacity = '';
         gsap.killTweensOf(shownEl);
-        gsap.from(shownEl, {opacity:0, y:10, duration:.28, ease:"power2.out"});
+        gsap.fromTo(shownEl, {opacity:.45, y:6}, {opacity:1, y:0, duration:.18, ease:"power2.out", clearProps:"opacity,transform"});
         // Salvagente: se il ticker GSAP resta fermo dopo un blocco/sblocco del
         // telefono, la vista resterebbe a opacità 0 = schermata nera. Il timeout
         // non dipende da requestAnimationFrame, quindi scatta anche col ticker fermo.
@@ -152,13 +153,10 @@ function showView(v){
     .map(id => document.getElementById(id))
     .find(el => el && el.style.display !== 'none');
 
-  if(typeof gsap !== "undefined" && outgoingEl && !prefersReducedMotion()){
-    gsap.killTweensOf(outgoingEl);
-    gsap.to(outgoingEl, {opacity:0, duration:.12, ease:"power1.in"});
-    setTimeout(applyViewSwitch, 120);
-  } else {
-    applyViewSwitch();
-  }
+  // Cambio pagina istantaneo: niente fade-out che ritarda la nuova pagina,
+  // solo una leggera animazione in entrata con contenuto gia' visibile.
+  if(outgoingEl){ if(typeof gsap!=="undefined") gsap.killTweensOf(outgoingEl); outgoingEl.style.opacity=''; outgoingEl.style.transform=''; }
+  applyViewSwitch();
 }
 
 

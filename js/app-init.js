@@ -36,9 +36,11 @@ try{
     if(workoutInProgress) clearWorkoutSession();
     showHome();
   }
-  try{ renderHistList(); }catch(err){ console.error('Errore caricamento cronologia', err); }
-  try{ checkAchievements(); }catch(err){ console.error('Errore aggiornamento obiettivi', err); }
-  try{ renderHistBody(); }catch(err){ console.error('Errore caricamento storico', err); }
+  // Cronologia/obiettivi non servono al primo paint: dopo, in idle.
+  const deferInit = window.requestIdleCallback ? (fn)=>requestIdleCallback(fn,{timeout:1500}) : (fn)=>setTimeout(fn,50);
+  deferInit(()=>{ try{ renderHistList(); }catch(err){ console.error('Errore caricamento cronologia', err); } });
+  deferInit(()=>{ try{ checkAchievements(); }catch(err){ console.error('Errore aggiornamento obiettivi', err); } });
+  deferInit(()=>{ try{ renderHistBody(); }catch(err){ console.error('Errore caricamento storico', err); } });
 
   setTimeout(()=>{ maybeShowOnboarding(); }, 300);
 

@@ -156,5 +156,9 @@
     else if(motion.addListener)motion.addListener(sync);
     sync();
   }
-  window.addEventListener('load',start,{once:true});
+  // Sfondo WebGL dopo il primo paint/idle: non deve bloccare Home e logo.
+  window.addEventListener('load',function(){
+    if(window.requestIdleCallback) requestIdleCallback(start,{timeout:1200});
+    else setTimeout(start,350);
+  },{once:true});
 })();

@@ -87,7 +87,7 @@ const ViridisLogo = (() => {
         p.e.setAttribute('rx',rx); p.e.setAttribute('ry',ry);
         p.e.setAttribute('transform',`translate(${cx} ${cy}) rotate(${a})`);
       });
-      const w=clamp((toV-.72)/.28);
+      const w=clamp(t/.16); // scritta subito visibile, non a fine animazione
       word.style.opacity=w;
       word.style.transform=`translateY(${(1-w)*10}px)`;
       word.style.letterSpacing=(.32-.18*w)+'em';
@@ -99,8 +99,9 @@ const ViridisLogo = (() => {
       return;
     }
     lastPlayedAt = now;
-    const duration = 4200;
+    const duration = 2200;
     const start = performance.now();
+    render(0); // primo frame immediato, logo visibile subito
     (function frame(ts){
       if(!container.isConnected) return;
       const t = clamp((ts-start)/duration);

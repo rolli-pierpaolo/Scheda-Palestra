@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Viridis</title>
-<script src="js/bootstrap.js?rev=20261227f"></script>
+<script src="js/bootstrap.js?rev=20261227g"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Viridis">
@@ -14,16 +14,18 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="icon-192.png?rev=20261014a">
 <link rel="manifest" href="manifest.json?rev=20261014a">
-<link rel="stylesheet" href="css/style.css?rev=20261227f">
+<link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?rev=20261227g">
 <link rel="stylesheet" href="css/refinements.css?rev=20261226g">
-<link rel="stylesheet" href="css/workout-flow.css?rev=20261227f">
+<link rel="stylesheet" href="css/workout-flow.css?rev=20261227g">
 
 </head>
 <body>
 <div class="topbar">
   <button id="workoutDayPickerBtn" class="workout-day-picker" hidden onclick="toggleWorkoutDayPicker()" title="Scegli giorno di allenamento" aria-label="Scegli giorno di allenamento" aria-controls="dayTabsActive"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18m-12 4 3 3 3-3"/></svg><span>Giorni</span></button>
   <div class="topbar-copy">
-    <span id="topbarLogo" class="topbar-logo" aria-hidden="true"></span>
+    <span id="topbarLogo" class="topbar-logo" aria-hidden="true"><svg class="viridis-logo-mark" viewBox="0 0 120 104" aria-hidden="true" focusable="false"><defs><linearGradient id="viridisMarkGrad-topbar" x1="-40" y1="0" x2="80" y2="104" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#24450f"/><stop offset=".3" stop-color="#8ee63a"/><stop offset=".47" stop-color="#ffffff"/><stop offset=".63" stop-color="#c9ff8a"/><stop offset=".85" stop-color="#4d8f1c"/><stop offset="1" stop-color="#eaffd0"/></linearGradient></defs><path d="M28 30 L60 92 L104 10" fill="none" stroke="url(#viridisMarkGrad-topbar)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <h1 id="topbarTitle">Viridis</h1>
     <p id="topbarSubtitle" class="topbar-subtitle" hidden></p>
   </div>
@@ -90,7 +92,7 @@
   <div class="modal-box">
     <div class="modal-head"><span>Impostazioni</span><button onclick="closeSettingsModal()" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:middle"><path d="M6 6 L18 18"/><path d="M18 6 L6 18"/></svg></button></div>
     <div class="modal-body">
-    <p class="settings-version">VIRIDIS · <span id="appVersion">v1.198</span></p>
+    <p class="settings-version">VIRIDIS · <span id="appVersion">v1.199</span></p>
     <div class="hist-section-label"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:middle"><circle cx="12" cy="8" r="4"/><path d="M4 20 C4 15.5 7.5 13 12 13 C16.5 13 20 15.5 20 20"/></svg> Account</div>
     <div class="hist-panel">
       <div class="footer-note" id="settingsAccountStatus" style="margin-bottom:8px;">Non sei collegato: i dati restano solo su questo dispositivo.</div>
@@ -312,26 +314,26 @@ onclick="if(event.target===this) closeTrainingOrderModal()">
 <script src="js/backup.js?rev=20261226g"></script>
 <script src="js/motion.js?rev=20261014a"></script>
 <script src="js/utils.js?rev=20261226b"></script>
-<script src="js/navigation.js?rev=20261226b"></script>
+<script src="js/navigation.js?rev=20261227g"></script>
 <script src="js/days-modal.js?rev=20261014a"></script>
 <script src="js/load-reminders.js?rev=20261014a"></script>
 <script src="js/workout-tools.js?rev=20261226g"></script>
 <script src="js/workout-timer.js?rev=20261014a"></script>
 <script src="js/session-ui.js?rev=20261226b"></script>
-<script src="js/exercise-card.js?rev=20261227f"></script>
-<script src="js/workout-flow.js?rev=20261227f"></script>
+<script src="js/exercise-card.js?rev=20261227g"></script>
+<script src="js/workout-flow.js?rev=20261227g"></script>
 <script src="js/history.js?rev=20261226f"></script>
 <script src="js/exercise-history.js?rev=20261204b"></script>
 <script src="js/search.js?rev=20261014a"></script>
 <script src="js/calendar.js?rev=20261014a"></script>
 <script src="js/plate-calc.js?rev=20261014a"></script>
 <script src="js/exercise-library.js?rev=20261014a"></script>
-<script src="js/logo.js?rev=20261226b"></script>
+<script src="js/logo.js?rev=20261227g"></script>
 <script src="js/home.js?rev=20261226c"></script>
 <script src="js/achievements.js?rev=20261226g"></script>
 <script src="js/onboarding.js?rev=20261014a"></script>
 <script src="js/gsap.min.js"></script>
-<script src="js/liquid-metal.js?rev=20261226c"></script>
+<script src="js/liquid-metal.js?rev=20261227g"></script>
 <script src="js/animations.js?rev=20261014a"></script>
 <script src="js/accessibility.js?rev=20261014a"></script>
 <script src="js/install-prompt.js"></script>
@@ -340,7 +342,7 @@ onclick="if(event.target===this) closeTrainingOrderModal()">
 <script src="js/auth.js?rev=20261226c"></script>
 <script src="js/sharing.js?rev=20261014a"></script>
 <script src="js/push.js?rev=20261014a"></script>
-<script src="js/app-init.js?rev=20261206c"></script>
+<script src="js/app-init.js?rev=20261227g"></script>
 </body>
 </html>
 

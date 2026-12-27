@@ -64,6 +64,7 @@ renderActiveInner = function(){
   document.body.style.setProperty('--water-mid',darkenColor(a.c,0.55));
   document.body.style.setProperty('--water-glow',darkenColor(a.c,0.85));
   activeExerciseIdx=resolveActiveExerciseIdx(day); saveActivePos();
+  document.body.style.transform=''; document.body.style.opacity=''; document.body.style.transition='';
   document.body.classList.toggle('flow-exec',flowScreen==='exec');
   document.body.classList.toggle('flow-overview',flowScreen!=='exec');
   main.innerHTML = flowScreen==='exec' ? flowExecHtml(day,a) : flowOverviewHtml(day,a);
@@ -75,7 +76,10 @@ function flowGoOverview(){ flowScreen='overview'; renderActive(); }
 // Swipe a destra (dal bordo sinistro o fluido) per tornare alla lista
 // esercizi del giorno, con la schermata che segue il dito.
 function flowBindSwipeBack(){
-  const el=document.querySelector('.flow-exec'); if(!el || el.dataset.swipeBound) return;
+  // ATTENZIONE: anche <body> ha classe flow-exec (per nascondere topbar/nav):
+  // il selettore generico restituiva il body, lo swipe traslava tutto
+  // il body fuori schermo (schermo nero) e non veniva mai ripristinato.
+  const el=document.querySelector('#viewActive > section.flow-exec'); if(!el || el.dataset.swipeBound) return;
   el.dataset.swipeBound='1';
   let sx=0, sy=0, dx=0, t0=0, tracking=false, horizontal=false;
   el.addEventListener('touchstart', e=>{
@@ -102,7 +106,7 @@ function flowBindSwipeBack(){
     el.style.transition='transform .22s ease, opacity .22s ease';
     if(horizontal && (dx>90 || (dx>45 && velocity>0.45))){
       el.style.transform='translateX(100%)'; el.style.opacity='0.4';
-      setTimeout(flowGoOverview, 180);
+      setTimeout(()=>{ el.style.transform=''; el.style.opacity=''; el.style.transition=''; flowGoOverview(); }, 180);
     } else {
       el.style.transform=''; el.style.opacity='';
     }
