@@ -1,6 +1,13 @@
 /* Nuovo flusso Allenamento: panoramica + esecuzione in uno schermo */
 body.flow-exec .bottom-nav,body.flow-exec .topbar,body.flow-exec .topbar-space{display:none!important}
 body.flow-exec{padding-bottom:0!important}
+/* Esecuzione: tutto in uno schermo, niente scroll/rimbalzo pagina (iOS) */
+html:has(body.flow-exec),body.flow-exec{overflow:hidden;overscroll-behavior:none;height:100dvh}
+section.flow-exec{touch-action:none}
+section.flow-exec.sets-many .flow-set.small{height:34px}
+section.flow-exec.sets-many .flow-set.current{flex-basis:300px;min-height:235px}
+section.flow-exec.sets-many .flow-ex-meta span{padding:5px 4px}
+section.flow-exec.sets-many .flow-complete{padding:11px}
 body.flow-overview{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 #viewActive:has(.flow-overview),#viewActive:has(.flow-exec){padding:10px 12px}
 section.flow-overview,section.flow-exec{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow:hidden}
@@ -38,7 +45,7 @@ section.flow-exec{height:calc(100dvh - 20px - env(safe-area-inset-top));padding-
 .flow-set{border:1px solid var(--line);background:var(--panel);border-radius:16px;color:var(--text)}
 .flow-set.current{flex:0 1 360px;height:360px;min-height:270px;border-color:var(--accent,var(--green));padding:12px;display:flex;flex-direction:column;gap:8px;animation:flowGrow .45s ease}
 @keyframes flowGrow{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-.flow-set.small{flex:none;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;font:inherit;text-align:left}
+.flow-set.small{flex:0 1 42px;min-height:30px;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;font:inherit;text-align:left}
 .flow-set.small b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
 .flow-set.small span{flex:1;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flow-set.small em{font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 6px;flex:none}

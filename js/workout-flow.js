@@ -209,7 +209,7 @@ function flowExecHtml(day,a){
   }).join('');
   const prev=bi>0?blocks[bi-1][0]:null, next=bi<blocks.length-1?blocks[bi+1][0]:null;
   const allDone=doneCount===seq.length;
-  return `<section class="flow-exec" style="--accent:${a.c}">
+  return `<section class="flow-exec${seq.length>5?' sets-many':''}" style="--accent:${a.c}">
     <header class="flow-ex-head">
       <button type="button" class="flow-back" onclick="flowGoOverview()" aria-label="Torna alla lista esercizi">←</button>
       <span>${escapeHtml(day.name||'')} · ${bi+1} di ${blocks.length}</span>
