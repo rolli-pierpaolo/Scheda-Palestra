@@ -270,15 +270,17 @@ test('backup file e copia manuale: stessi payload, niente input nativi', async()
   assert.ok(field.readOnly); assert.strictEqual(field.value,'{"a":"<script>"}');
   await click(w,'Fine'); await pending; w.close();
 });
-test('colore giorno: scelta e codice personalizzato richiamano updateDayColor', async()=>{
+test('colore giorno: selettore visivo quadratini/ruota, niente codice da scrivere', async()=>{
   const w=app(); let color;
-  w.updateDayColor=(i,value)=>color=value;w.openDaysModal=()=>{};
-  let pending=w.chooseDayColor(0); await click(w,'Verde'); await pending;
-  assert.strictEqual(color,w.accentFor(null,0).c);
-  pending=w.chooseDayColor(0); await click(w,'Colore personalizzato');
-  const field=await until(()=>w.document.querySelector('.viridis-input'));
-  field.value='#123abc'; await click(w,'Continua'); await pending;
-  assert.strictEqual(color,'#123abc'); w.close();
+  w.updateDayColor=(i,value)=>color=value;w.openDaysModal=()=>{};w.renderHome=()=>{};w.renderDayTabs=()=>{};
+  w.chooseDayColor(0); await tick();
+  assert.ok(w.document.querySelector('.dcp-wheel'),'ruota colore presente');
+  assert.ok(w.document.querySelectorAll('.dcp-swatch').length>=12,'quadratini pronti');
+  assert.strictEqual(w.document.querySelector('.viridis-input'),null,'nessun campo codice');
+  w.document.querySelector('.dcp-swatch[data-color="#E5484D"]').click(); await tick();
+  w.document.querySelector('.dcp-confirm').click(); await tick();
+  assert.ok(/^#[0-9A-F]{6}$/.test(color),'colore applicato '+color);
+  assert.strictEqual(color,'#E5484D'); w.close();
 });
 test('vibrazione disabilitata e testo non interpretato come HTML', async()=>{
   const w=app(); w.__bridge.accessibilityPrefs.vibration=false;

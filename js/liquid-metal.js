@@ -18,7 +18,7 @@
       float silver=pow(band,10.);
       float glow=pow(max(dot(normal,normalize(vec3(-.4,.65,1.))),0.),5.);
       vec3 graphite=vec3(.035,.047,.052)+vec3(.08,.095,.10)*band;
-      vec3 metal=graphite + tint*(.07+.28*glow)+vec3(.62,.68,.70)*silver*.55;
+      vec3 metal=graphite + tint*(.20+.42*glow)+vec3(.62,.68,.70)*silver*.55;
       float vignette=1.-.23*length(uv-.5);
       vec3 pearl=vec3(.89,.91,.89) - vec3(.24,.23,.22)*band + vec3(.16)*silver;
       pearl=mix(pearl,tint,.18+.12*glow);
@@ -100,7 +100,7 @@
       gl.uniform1f(u.time,elapsed);gl.uniform1f(u.aspect,width/height);
       gl.uniform3f(u.tint,palette.r,palette.g,palette.b);
       gl.uniform1f(u.lightMode,body.classList.contains('theme-light')?1:0);
-      gl.uniform1f(u.strength,!item.page?1.05:body.classList.contains('on-workout')?.30:.55);
+      gl.uniform1f(u.strength,!item.page?1.05:.55);
       gl.drawArrays(gl.TRIANGLES,0,3);
       const readyClass=item.page?'liquid-page-ready':'liquid-keyboard-ready';
       if(!item.host.classList.contains(readyClass)) item.host.classList.add(readyClass);
@@ -118,7 +118,11 @@
       else surfaces.forEach(item=>{const c=item.page?'liquid-page-ready':'liquid-keyboard-ready';if(item.host.classList.contains(c)) item.host.classList.remove(c);});
       const shouldRun=enabled&&surfaces.some(item=>visible(item)&&!item.failed&&!item.lost&&item.program);
       if(shouldRun!==running){running=shouldRun;last=gsap.ticker.time;if(running)gsap.ticker.add(tick);else gsap.ticker.remove(tick);}
-      const source=body.classList.contains('on-workout')?document.getElementById('viewActive'):body.classList.contains('on-home')?document.querySelector('.home-suggested-btn'):null;
+      // Tinta = colore del giorno corrente/selezionato in ogni schermata:
+      // viewActive conserva --accent del giorno scelto anche fuori Allenamento;
+      // in Home prima dell'apertura vale il giorno suggerito.
+      const activeView=document.getElementById('viewActive');
+      const source=(activeView&&activeView.style.getPropertyValue('--accent').trim())?activeView:document.querySelector('.home-suggested-btn');
       const hex=source?getComputedStyle(source).getPropertyValue('--accent').trim():'#7EA83C';
       const match=/^#([0-9a-f]{6})$/i.exec(hex);
       if(match && hex!==body.dataset.liquidTint){

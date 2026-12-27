@@ -1947,3 +1947,56 @@ body #viewActive :is(.set-series-group,.linked-set-group) .kg-unit{font-size:10p
 body #viewActive input.set-input[type="text"]{padding:0!important;letter-spacing:-1px!important;min-width:0!important;}
 body #viewActive .linked-sub-row .kg-cell{flex:1.5 1 0!important;}
 body #viewActive .linked-sub-row .rip-cell{flex:1 1 0!important;}
+
+/* v1.201: sfondo dinamico liquid-metal in TUTTE le schermate, come in Home.
+   Prima: Allenamento opacity:0 (regola v1.169), Progressi 0.38, topbar/barra/
+   Impostazioni opache -> fuori Home sembrava fisso. Ora stessa opacita' ovunque
+   e superfici di chrome semitrasparenti con blur, testi leggibili.
+   Accessibilita' invariata: reduce-motion/alto contrasto spengono il canvas. */
+body.liquid-page-ready>.viridis-liquid-page{opacity:1!important;}
+body.on-workout.liquid-page-ready>.viridis-liquid-page,
+body.on-progress.liquid-page-ready>.viridis-liquid-page{opacity:1!important;}
+body.theme-light.liquid-page-ready>.viridis-liquid-page{opacity:.9!important;}
+body.a11y-high-contrast>.viridis-liquid-page,
+body.a11y-reduce-motion>.viridis-liquid-page{opacity:0!important;}
+body:not(.theme-light) .topbar,body:not(.theme-light).on-workout .topbar,
+body:not(.theme-light).on-home .topbar,body:not(.theme-light).on-progress .topbar{
+  background:rgba(13,15,14,.72)!important;-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);}
+body:not(.theme-light) .topbar::before{background:rgba(13,15,14,.72)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+body.theme-light .topbar{background:rgba(244,246,241,.78)!important;-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%);}
+.bottom-nav{background:rgba(18,20,19,.78)!important;-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);}
+body.theme-light .bottom-nav{background:rgba(245,247,242,.82)!important;}
+.modal-box,.ex-context-sheet{background:rgba(23,25,24,.80)!important;-webkit-backdrop-filter:blur(18px) saturate(125%);backdrop-filter:blur(18px) saturate(125%);}
+#settingsModal .modal-head{background:rgba(25,27,26,.9)!important;}
+#settingsModal .settings-menu-search{background:rgba(25,27,26,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+body.theme-light .modal-box,body.theme-light .ex-context-sheet{background:rgba(249,251,247,.9)!important;}
+body.theme-light #settingsModal .modal-head,
+body.theme-light #settingsModal .settings-menu-search{background:rgba(249,251,247,.92)!important;}
+
+/* Logo sempre verde Viridis e leggibile su qualsiasi tinta giorno */
+.topbar-logo .viridis-logo-mark{filter:drop-shadow(0 1px 3px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(142,230,58,.45))!important;}
+.home-logo .viridis-logo-home-svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.75));}
+body.theme-light .home-logo .viridis-logo-home-svg{filter:drop-shadow(0 1px 3px rgba(20,35,15,.35));}
+
+/* v1.201 selettore colore giorno */
+.day-color-picker-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;}
+.day-color-picker{width:100%;max-width:480px;max-height:94dvh;overflow:auto;background:rgba(23,25,24,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));color:var(--text);box-sizing:border-box;}
+.dcp-head{display:flex;align-items:center;justify-content:space-between;font-size:17px;margin-bottom:12px;}
+.dcp-close{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px;}
+.dcp-preview{display:flex;align-items:center;gap:10px;border:1px solid var(--accent,var(--green));border-radius:16px;padding:12px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--accent,var(--green)) 14%,transparent);}
+.dcp-preview-chip{width:34px;height:34px;border-radius:11px;flex:none;border:2px solid rgba(255,255,255,.35);}
+.dcp-preview-name{font-weight:800;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dcp-hex{font-size:13px;color:var(--muted);font-weight:700;}
+.dcp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-bottom:16px;}
+.dcp-swatch{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.18);padding:0;min-height:38px;}
+.dcp-swatch.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 0 4px #fff;}
+.dcp-wheel-wrap{display:flex;justify-content:center;margin:2px 0 14px;}
+.dcp-wheel{position:relative;width:min(220px,62vw);aspect-ratio:1;border-radius:50%;touch-action:none;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);box-shadow:inset 0 0 0 10px rgba(13,13,13,.55),0 10px 28px rgba(0,0,0,.45);}
+.dcp-wheel-dot{position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.55);transform:translate(-50%,-50%);pointer-events:none;}
+.dcp-slider{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;margin:10px 0;}
+.dcp-slider input{flex:1;height:34px;accent-color:var(--green);}
+.dcp-actions{display:flex;gap:10px;margin-top:16px;}
+.dcp-actions button{flex:1;min-height:52px;border-radius:15px;font:inherit;font-weight:900;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--text);}
+.dcp-actions .dcp-confirm{color:#0D0D0D;border-color:transparent;}
+body.theme-light .day-color-picker{background:rgba(249,251,247,.96);color:#1B241B;}
+body.theme-light .dcp-wheel{box-shadow:inset 0 0 0 10px rgba(249,251,247,.6),0 10px 28px rgba(0,0,0,.25);}
