@@ -147,3 +147,21 @@ body #viewActive .flow-fields input.set-input.flow-input:focus::placeholder{colo
 .topbar-space{flex:none}
 .flow-head-btns{display:flex;align-items:center;gap:6px;flex:none}
 .flow-edit-days-btn{border:1px solid var(--accent,var(--green));background:var(--panel);color:var(--text);border-radius:99px;padding:9px 11px;font:inherit;font-size:12px;font-weight:800;white-space:nowrap}
+
+/* Settimane passate/future: tutte le serie aperte uguali, dati visibili/inseribili */
+section.flow-exec.sets-equal .flow-sets{gap:6px}
+.flow-set.equal{flex:1;min-height:0;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.flow-set.equal.done{border-color:var(--accent,var(--green))}
+.flow-equal-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.flow-equal-info b{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.5px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-equal-info small{color:var(--muted);font-size:12px;font-weight:700}
+.flow-equal-info em{font-style:normal;color:var(--accent,var(--green));font-size:11px;font-weight:900;text-transform:uppercase}
+.flow-equal-field{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px}
+.flow-equal-x{color:var(--muted);font-weight:800;padding-top:14px}
+body #viewActive .flow-equal-field input.set-input.flow-equal-input{width:86px;height:56px!important;min-height:0;box-sizing:border-box;text-align:center;font-size:34px!important;color:#777B77!important;background:var(--row-dark,#0a0a0a);border:1px solid var(--line);border-radius:13px}
+body #viewActive .flow-equal-field input.set-input.flow-equal-input::placeholder{font-size:34px;color:#777B77}
+body #viewActive .flow-equal-field input.set-input.flow-equal-input:focus::placeholder{color:transparent}
+section.flow-exec.sets-equal.sets-many .flow-set.equal{padding:5px 10px}
+section.flow-exec.sets-equal.sets-many .flow-equal-info b{font-size:14px}
+body #viewActive section.flow-exec.sets-many .flow-equal-field input.set-input.flow-equal-input{width:72px;height:42px!important;font-size:26px!important}
+body #viewActive section.flow-exec.sets-many .flow-equal-field input.set-input.flow-equal-input::placeholder{font-size:26px}

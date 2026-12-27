@@ -8,6 +8,7 @@ let flowDeleteBlock = null; // indice blocco con tasto Elimina visibile (pressio
 let flowLongPressFired = false;
 let flowWeek = null; // settimana mostrata in panoramica/esecuzione (null = in corso)
 let flowCompareKey = null; // confronto aperto nella card serie corrente
+let flowManualSet = null; // serie aperta a mano con doppio tocco (settimana attuale)
 let flowFutureConfirmedWeek = null; // settimana futura aperta solo dopo doppio tocco + conferma
 function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null) return cur; if(flowWeek>cur && flowWeek!==flowFutureConfirmedWeek) return cur; return Math.max(0,flowWeek); }
 let flowFutureLastTap = {w:-1, t:0};
@@ -41,7 +42,7 @@ const _renderActiveInnerClassic = renderActiveInner;
 renderActiveInner = function(){
   const day = state.days[activeDayIdx];
   const key = activeDayIdx+':'+(state.currentWeek||0);
-  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowFutureConfirmedWeek=null; flowCompareKey=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
+  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowFutureConfirmedWeek=null; flowCompareKey=null; flowManualSet=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
   if(reorderMode || editingExerciseIdx!==null || flowScreen==='classic' || !day || !day.esercizi.length){
     document.body.classList.remove('flow-exec','flow-overview');
     _renderActiveInnerClassic();
@@ -115,7 +116,7 @@ function flowBindSwipeBack(){
   el.addEventListener('touchend', end, {passive:true});
   el.addEventListener('touchcancel', end, {passive:true});
 }
-function flowOpenExercise(exi){ activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
+function flowOpenExercise(exi){ flowManualSet=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
 function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
 function flowBlockOf(day,exi){ return computeExerciseBlocks(day).find(b=>b.includes(exi))||[exi]; }
 function flowSetsOf(ex,w){ const s=ex.sets&&ex.sets[w]; return (s&&s.length)?s:[{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}]; }
@@ -178,12 +179,32 @@ function flowExecHtml(day,a){
   const doneCount=seq.filter(({exi,si})=>flowSetDone(exi,w,si)).length;
   let curIdx=seq.findIndex(({exi,si})=>!flowSetDone(exi,w,si));
   if(curIdx<0) curIdx=seq.length-1;
+  // Doppio tocco su una serie chiusa (settimana attuale): quella serie
+  // diventa la card aperta modificabile, senza toccare le altre.
+  if(flowManualSet && w===(state.currentWeek||0)){
+    const mi=seq.findIndex(({exi,si})=>exi===flowManualSet.exi&&si===flowManualSet.si);
+    if(mi>=0 && !flowSetDone(seq[mi].exi,w,seq[mi].si)) curIdx=mi;
+  }
   const linked=block.length>1;
   const title=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
+  // Settimane passate e future: niente serie corrente gigante, tutte le
+  // serie aperte uguali così si vedono/inseriscono tutti i dati.
+  const equalSets = w !== (state.currentWeek||0);
   const items=seq.map(({exi,si},idx)=>{
     const ex=day.esercizi[exi], s=flowSetsOf(ex,w)[si];
     const pres=getSetPrescription(ex.schema&&ex.schema[w],si);
     const label=linked?`${exi===block[0]?'A':'B'}${si+1} · ${escapeHtml(ex.nome||'')}`:`Serie ${si+1}`;
+    if(equalSets){
+      const record=getRecordForExercise(ex.nome), recordAttr=record?record.peso:'null';
+      const done=flowSetDone(exi,w,si);
+      return `<div class="flow-set equal ${done?'done':''}" data-flow-set="${idx}">
+        <div class="flow-equal-info"><b>${label}</b>${pres.target?`<small>ob. ${escapeHtml(pres.target)}</small>`:''}${done?'<em>✓ Fatta</em>':''}</div>
+        <label class="flow-equal-field"><span>KG</span><input type="text" class="set-input flow-equal-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr})"></label>
+        <span class="flow-equal-x">×</span>
+        <label class="flow-equal-field"><span>REPS</span><input type="text" class="set-input flow-equal-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
+        ${renderMaxEntries(ex,exi,w,si,false,false)}
+      </div>`;
+    }
     if(idx===curIdx && !flowSetDone(exi,w,si)){
       const record=getRecordForExercise(ex.nome), recordAttr=record?record.peso:'null';
       const maxHtml=renderMaxEntries(ex,exi,w,si,false,true);
@@ -209,7 +230,7 @@ function flowExecHtml(day,a){
   }).join('');
   const prev=bi>0?blocks[bi-1][0]:null, next=bi<blocks.length-1?blocks[bi+1][0]:null;
   const allDone=doneCount===seq.length;
-  return `<section class="flow-exec${seq.length>5?' sets-many':''}" style="--accent:${a.c}">
+  return `<section class="flow-exec${seq.length>5?' sets-many':''}${equalSets?' sets-equal':''}" style="--accent:${a.c}">
     <header class="flow-ex-head">
       <button type="button" class="flow-back" onclick="flowGoOverview()" aria-label="Torna alla lista esercizi">←</button>
       <span>${escapeHtml(day.name||'')} · ${bi+1} di ${blocks.length}</span>
@@ -313,6 +334,7 @@ function flowCompleteSet(exi,w,si){
   if(!entries.length||entries.some(s=>!String(s.rip??'').trim()||!String(s.peso??'').trim())){
     ViridisToast('Inserisci peso e ripetizioni di tutta la serie, inclusi eventuali Max.');return;
   }
+  flowManualSet=null;
   entries.forEach(s=>finishedSeriesUI.set(seriesEntryKeys.get(s),`${s.peso}|${s.rip}`));
   saveFinishedSeriesUI();
   recordExerciseDate(state.days[activeDayIdx].esercizi[exi],w);
@@ -324,8 +346,26 @@ function flowCompleteSet(exi,w,si){
     requestWeekDoneConfirm(block[0],w,day.esercizi[block[0]].nome);
   }
 }
+let flowSetTap = {key:'', t:0, timer:null};
 function flowReopenOrFocus(exi,w,si){
-  if(flowSetDone(exi,w,si)){ reopenSeriesUI(exi,w,si); renderActive(); }
+  // Doppio tocco a mano (ondblclick inaffidabile su iOS): apre quella
+  // serie come card modificabile. Tocco singolo: comportamento attuale
+  // (serie fatta si riapre, in attesa non succede nulla).
+  const key=exi+':'+w+':'+si, now=Date.now();
+  if(flowSetTap.key===key && now-flowSetTap.t<600){
+    clearTimeout(flowSetTap.timer); flowSetTap={key:'',t:0,timer:null};
+    if(flowSetDone(exi,w,si)) reopenSeriesUI(exi,w,si);
+    flowManualSet={exi,si};
+    if(typeof vibrate==='function') vibrate(15);
+    renderActive();
+    return;
+  }
+  flowSetTap.key=key; flowSetTap.t=now;
+  clearTimeout(flowSetTap.timer);
+  if(flowSetDone(exi,w,si)){
+    // Breve attesa per distinguere il doppio tocco prima di riaprire.
+    flowSetTap.timer=setTimeout(()=>{ flowSetTap={key:'',t:0,timer:null}; reopenSeriesUI(exi,w,si); renderActive(); },380);
+  }
 }
 function flowRowTap(exi){
   if(flowLongPressFired){ flowLongPressFired=false; return; }
