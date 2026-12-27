@@ -383,7 +383,7 @@ test('il menu contestuale (pressione prolungata) si apre e chiude senza toccare 
   const menu = window.document.getElementById('exContextMenu');
   assert.ok(menu, 'deve apparire nel DOM');
   assert.strictEqual(menu.querySelector('.ex-context-title').textContent.trim(), 'Ex A');
-  assert.strictEqual(menu.querySelectorAll('.ex-context-action').length, 6, 'Grafico, Calcola dischi, Collega, Condividi, Elimina');
+  assert.strictEqual(menu.querySelectorAll('.ex-context-action').length, 5, 'Grafico, Calcola dischi, Collega, Condividi, Elimina (modifica sta sulla matita)');
   assert.ok(menu.querySelector('.ex-context-action.danger'), 'Elimina deve essere marcata come azione pericolosa');
 
   window.closeExerciseContextMenu();
@@ -405,7 +405,7 @@ test('il menu "..." mantiene le azioni Max e Serie in una action sheet compatta'
   const maxActions = menu.querySelector('.ex-context-max-actions');
   const seriesActions = menu.querySelector('.ex-context-series-actions');
   assert.ok(seriesActions.compareDocumentPosition(maxActions)&window.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.ok(menu.textContent.includes('Modifica esercizio'));
+  assert.ok(!menu.textContent.includes('Modifica esercizio'), 'modifica nome/serie/reps sta sulla matita, non nei tre puntini');
   assert.ok(maxActions, 'Aggiungi/Rimuovi Max devono restare disponibili nella sezione rapida');
   assert.ok(maxActions.textContent.includes('Aggiungi serie Max') && maxActions.textContent.includes('Rimuovi serie Max'), 'con un Max esistente devono apparire sia Aggiungi sia Rimuovi Max');
   assert.strictEqual(seriesActions.querySelectorAll('.paired-action').length, 2, 'Aggiungi e Rimuovi serie devono restare affiancati');
@@ -1864,7 +1864,7 @@ test('dropset comprende tutti i Max e conserva il menu esercizio',()=>{
   window.completeSeriesUI(0,0,0,null);
   assert.ok(window.renderSeriesFinish(0,0,0,null).includes('dropset completata'));
   window.renderActive();
-  assert.ok(window.document.querySelector('[aria-label="Azioni esercizio"]'));
+  assert.ok(window.document.querySelector('[aria-label="Impostazioni esercizio"]'));
 });
 test('recupero usa un termine assoluto e annuncia la fine una sola volta',async()=>{
   const {window,ex}=workoutInputFixture();
@@ -2170,6 +2170,67 @@ test('nuovo flusso: ultima volta solo kg, Confronta nella card, selettore settim
   window.flowSelectWeek(2);
   html = window.document.getElementById('viewActive').innerHTML;
   assert.ok(html.includes('Settimana 1 · passata'), 'settimana futura bloccata, non selezionata');
+});
+
+
+test('nuovo flusso: matita modifica nome/serie/reps, tre puntini impostazioni', () => {
+  const window = loadApp();
+  window.__bridge.flowScreen = 'overview';
+  window.__bridge.activeDayIdx = 0;
+  window.__bridge.state = { weeksPerBlock:4, currentWeek:0, title:'WO test', days:[{ name:'PUSH DAY', esercizi:[
+    { nome:'Crunch al cavo', recupero:['60s','','',''], schema:['3x8-20','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false],
+      sets:[[{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}],[],[],[]] }
+  ]}]};
+  window.flowOpenExercise(0);
+  let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('aria-label="Modifica esercizio"') && html.includes('flowOpenEditExercise(0,0)'), 'matita apre modifica');
+  assert.ok(html.includes('aria-label="Impostazioni esercizio"') && html.includes('openExerciseContextMenu(0,'), 'tre puntini accanto aprono impostazioni');
+  window.flowOpenEditExercise(0,0);
+  const sheet = window.document.getElementById('flowEditExercise');
+  assert.ok(sheet, 'foglio modifica aperto subito');
+  assert.ok(sheet.textContent.includes('Nome esercizio') && sheet.textContent.includes('Serie e ripetizioni obiettivo'), 'nome e serie/reps modificabili');
+  assert.strictEqual(sheet.querySelector('input').value, 'Crunch al cavo');
+  assert.strictEqual(sheet.querySelector('textarea').value, '3x8-20');
+  window.updateName(0,'Crunch nuovo'); window.updateMeta(0,'schema',0,'4x10-12');
+  assert.strictEqual(window.__bridge.state.days[0].esercizi[0].nome, 'Crunch nuovo');
+  assert.strictEqual(window.__bridge.state.days[0].esercizi[0].schema[0], '4x10-12');
+  window.flowCloseEditExercise();
+  assert.strictEqual(window.document.getElementById('flowEditExercise'), null);
+  window.openExerciseContextMenu(0,'Crunch nuovo',0);
+  const menu = window.document.getElementById('exContextMenu');
+  ['Unisci esercizio','Storico e grafico','Calcola dischi','Condividi esercizio','Elimina esercizio','Aggiungi serie Max'].forEach(t=>assert.ok(menu.textContent.includes(t), t+' nei tre puntini'));
+  assert.ok(!menu.textContent.includes('Modifica esercizio'), 'niente doppione modifica nei tre puntini');
+  window.closeExerciseContextMenu();
+});
+
+
+test('zoom disabilitato e settimana futura solo con doppio tocco + conferma', async () => {
+  const fs2 = require('fs'), path2 = require('path');
+  const indexHtml = fs2.readFileSync(path2.join(__dirname,'..','index.html'),'utf8');
+  assert.ok(indexHtml.includes('maximum-scale=1') && indexHtml.includes('user-scalable=no'), 'meta viewport senza zoom');
+  const window = loadApp();
+  window.__bridge.flowScreen = 'overview';
+  window.__bridge.activeDayIdx = 0;
+  window.__bridge.state = { weeksPerBlock:4, currentWeek:0, title:'WO test', days:[{ name:'PUSH DAY', esercizi:[
+    { nome:'Crunch al cavo', recupero:['60s','','',''], schema:['3x8-20','','',''], weekDone:[false,false,false,false], weekSkipped:[false,false,false,false],
+      sets:[[{peso:'',rip:''}],[],[],[]] }
+  ]}]};
+  window.renderActive();
+  let html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('ondblclick="flowOpenFutureWeek(1)"'), 'doppio tocco settimana futura');
+  window.flowSelectWeek(1); // singolo tocco: resta fuori
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Settimana 1 ·') && !html.includes('futura · modifiche'), 'singolo tocco bloccato');
+  const p = window.flowOpenFutureWeek(1); // doppio tocco: chiede conferma
+  await new Promise(r=>setTimeout(r,50));
+  const dlg = window.document.body.innerHTML;
+  assert.ok(dlg.includes('Settimana futura') && dlg.includes('Entra e modifica'), 'notifica/conferma settimana futura');
+  const btns=[...window.document.querySelectorAll('button')];
+  const accept=btns.find(b=>b.textContent.trim()==='Entra e modifica');
+  assert.ok(accept,'tasto conferma presente'); accept.click();
+  await p;
+  html = window.document.getElementById('viewActive').innerHTML;
+  assert.ok(html.includes('Settimana 2 · futura · modifiche'), 'dopo conferma entra nella settimana futura');
 });
 
 (async () => {

@@ -765,15 +765,13 @@ function toggleCardEdit(exi,button){
     if(fields[1]&&partner)updateName(partner.exi,fields[1].value);
   }
   if(editingExerciseIdx===exi)toggleExerciseEditMode(exi);
-  else {
-    const ex=state.days[activeDayIdx].esercizi[exi];
-    openExerciseContextMenu(exi,ex.nome,state.currentWeek||0,findLinkedPartner(exi)?.exi);
-  }
+  else toggleExerciseEditMode(exi); // matita = modifica nome/serie/reps subito
 }
 function renderCardEditButton(exi){
   const editing=editingExerciseIdx===exi;
   if(typeof isViewingShared==='function'&&isViewingShared())return '';
-  return `<button type="button" class="card-edit-button" aria-label="${editing?'Conferma modifica esercizio':'Azioni esercizio'}" onclick="toggleCardEdit(${exi},this)">${editing?ICON_CHECK:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'}</button>`;
+  const ex=state.days[activeDayIdx]&&state.days[activeDayIdx].esercizi[exi];
+  return `<button type="button" class="card-edit-button" aria-label="${editing?'Conferma modifica esercizio':'Modifica esercizio'}" title="Modifica esercizio" onclick="toggleCardEdit(${exi},this)">${editing?ICON_CHECK:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'}</button><button type="button" class="card-edit-button" aria-label="Impostazioni esercizio" title="Impostazioni esercizio" onclick="openExerciseContextMenu(${exi},'${escapeJs(ex?ex.nome||'':'')}',state.currentWeek||0,findLinkedPartner(${exi})?.exi)">${ICON_MORE}</button>`;
 }
 function renderLinkedExerciseCardHero(exA, exiA, exB, exiB, accent){
   const week = state.currentWeek || 0;
@@ -979,7 +977,7 @@ function exerciseCard(ex, exi, accent, dayManagementHtml=''){
       ${isCompletedGroup?'completed-week':''}
       ${isFutureGroup?'future-week':''}"
       style="background:${accent.d}"
-      ${isFutureGroup ? `onclick="ViridisToast('Settimana ${w+1}: si sblocca quando completi la settimana ${state.currentWeek+1}. Doppio tocco per sbirciare.')" ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+      ${isFutureGroup ? `onclick="ViridisToast('Settimana futura ${w+1}: bloccata. Doppio tocco per entrare e modificare.')" ondblclick="confirmOpenFutureWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
 
         <span>
@@ -1163,6 +1161,12 @@ function renderWeekQuickSummary(exi, w, ex, partnerExi){
   return `<div class="week-quick-summary ${editing?'editing':''}"><div class="week-summary-metas">${content}${!editing&&w===state.currentWeek?`<div class="workout-quick-tools"><button type="button" class="rest-settings-trigger" onclick="configureWorkoutRest()">Timer e avvisi</button><button type="button" class="rest-settings-trigger" onclick="openExerciseHistory(${exi})">Storico esercizio</button></div>`:''}</div></div>`;
 }
 
+
+async function confirmOpenFutureWeek(btn,key,w){
+  const ok=await ViridisConfirmDialog('Settimana futura: la settimana '+(w+1)+' non è ancora iniziata. Vuoi entrare per apportare modifiche?', {title:'Settimana futura', acceptLabel:'Entra e modifica'});
+  if(!ok) return;
+  if(btn.classList.contains('collapsed')) toggleWeek(btn,key,w);
+}
 function toggleWeek(btn, key, weekIdx){
 
   const nowCollapsed = btn.classList.toggle('collapsed');
@@ -1276,7 +1280,6 @@ function openExerciseContextMenu(exi, exName, weekIdx, partnerExi){
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openChart(${exi})"><span class="ex-context-action-icon">${ICON_CHART}</span><span>Storico e grafico progressione</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();openPlateCalc(${exi})"><span class="ex-context-action-icon">${ICON_PLATE}</span><span>Calcola dischi bilanciere</span></button>
       <div class="ex-context-group-label">Altro</div>
-      <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();toggleExerciseEditMode(${exi})"><span class="ex-context-action-icon">${ICON_GEAR}</span><span>Modifica esercizio</span><span class="ex-context-action-chevron">›</span></button>
       <button class="ex-context-action ex-context-row-action" onclick="closeExerciseContextMenu();shareExercise(${exi})"><span class="ex-context-action-icon">${ICON_SHARE}</span><span class="ex-context-action-copy">Condividi esercizio</span></button>
       <div class="ex-context-danger-zone"><button class="ex-context-action ex-context-row-action danger" onclick="closeExerciseContextMenu();deleteExercise(${exi})"><span class="ex-context-action-icon">${ICON_TRASH}</span><span class="ex-context-action-copy">Elimina esercizio</span></button></div>
       </div>
@@ -2216,7 +2219,7 @@ const isFutureWeek = w > state.currentWeek;
   ${isCompletedGroup?'completed-week':''}
   ${isFutureGroup?'future-week':''}"
   style="background:${accent.d}"
-  ${isFutureGroup ? `onclick="ViridisToast('Settimana ${w+1}: si sblocca quando completi la settimana ${state.currentWeek+1}. Doppio tocco per sbirciare.')" ondblclick="toggleWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
+  ${isFutureGroup ? `onclick="ViridisToast('Settimana futura ${w+1}: bloccata. Doppio tocco per entrare e modificare.')" ondblclick="confirmOpenFutureWeek(this,'${wkey}',${w})"` : `onclick="toggleWeek(this,'${wkey}',${w})"`}>
 
     <span>
 

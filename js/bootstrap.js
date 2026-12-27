@@ -1,5 +1,10 @@
 (function(){
   document.documentElement.style.zoom = '';
+  // Niente zoom da nessuna parte (richiesta Pierpaolo): pinch e doppio tocco
+  // bloccati, scroll e input restano normali.
+  ['gesturestart','gesturechange','gestureend'].forEach(function(ev){
+    document.addEventListener(ev,function(e){ e.preventDefault(); },{passive:false});
+  });
 
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
     var updateBannerShown = false;

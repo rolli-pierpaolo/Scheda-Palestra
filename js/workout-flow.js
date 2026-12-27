@@ -8,8 +8,15 @@ let flowDeleteBlock = null; // indice blocco con tasto Elimina visibile (pressio
 let flowLongPressFired = false;
 let flowWeek = null; // settimana mostrata in panoramica/esecuzione (null = in corso)
 let flowCompareKey = null; // confronto aperto nella card serie corrente
-function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null||flowWeek>cur) return cur; return Math.max(0,flowWeek); }
-function flowSelectWeek(w){ const cur=state.currentWeek||0; if(w>cur){ ViridisToast('Settimana '+(w+1)+': si sblocca quando completi la settimana '+(cur+1)+'.'); return; } flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
+let flowFutureConfirmedWeek = null; // settimana futura aperta solo dopo doppio tocco + conferma
+function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null) return cur; if(flowWeek>cur && flowWeek!==flowFutureConfirmedWeek) return cur; return Math.max(0,flowWeek); }
+function flowSelectWeek(w){ const cur=state.currentWeek||0; if(w>cur && w!==flowFutureConfirmedWeek){ ViridisToast('Settimana futura '+(w+1)+': bloccata. Doppio tocco per entrare e modificare.'); return; } flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
+async function flowOpenFutureWeek(w){
+  const cur=state.currentWeek||0; if(w<=cur){ flowSelectWeek(w); return; }
+  const ok=await ViridisConfirmDialog('Settimana futura: la settimana '+(w+1)+' non è ancora iniziata. Vuoi entrare per apportare modifiche?', {title:'Settimana futura', acceptLabel:'Entra e modifica'});
+  if(!ok) return; // annullando resta fuori
+  flowFutureConfirmedWeek=w; flowWeek=w; flowDeleteBlock=null; flowScreen='overview'; renderActive();
+}
 try{ if(typeof restPreferences!=='undefined' && restPreferences.enabled){ restPreferences.enabled=false; saveRestPreferences(); } }catch(e){}
 try{ if(typeof stopWorkoutRest==='function') stopWorkoutRest(); }catch(e){}
 
@@ -17,7 +24,7 @@ const _renderActiveInnerClassic = renderActiveInner;
 renderActiveInner = function(){
   const day = state.days[activeDayIdx];
   const key = activeDayIdx+':'+(state.currentWeek||0);
-  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowCompareKey=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
+  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowFutureConfirmedWeek=null; flowCompareKey=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
   if(reorderMode || editingExerciseIdx!==null || flowScreen==='classic' || !day || !day.esercizi.length){
     document.body.classList.remove('flow-exec','flow-overview');
     _renderActiveInnerClassic();
@@ -70,7 +77,7 @@ function flowOverviewHtml(day,a){
   const w=flowWeekIdx(), blocks=computeExerciseBlocks(day);
   const progress={total:blocks.length,done:blocks.filter(b=>flowBlockStatus(day,b,w)==='done').length};
   const nWeeks=state.weeksPerBlock||4, curW=state.currentWeek||0;
-  const weekSel='<div class="flow-week-sel" role="group" aria-label="Settimana">'+Array.from({length:nWeeks},(_,i)=>`<button type="button" class="${i===w?'sel':''} ${i>curW?'locked':''}" onclick="flowSelectWeek(${i})" aria-label="Settimana ${i+1}${i>curW?', bloccata':i===curW?', in corso':''}" aria-pressed="${i===w}">${i>curW?'🔒 ':''}S${i+1}</button>`).join('')+'</div>';
+  const weekSel='<div class="flow-week-sel" role="group" aria-label="Settimana">'+Array.from({length:nWeeks},(_,i)=>`<button type="button" class="${i===w?'sel':''} ${i>curW?'locked':''}" onclick="flowSelectWeek(${i})" ${i>curW?`ondblclick="flowOpenFutureWeek(${i})"`:''} aria-label="Settimana ${i+1}${i>curW?', futura bloccata, doppio tocco per modificare':i===curW?', in corso':''}" aria-pressed="${i===w}">${i>curW?'🔒 ':''}S${i+1}</button>`).join('')+'</div>';
   const rows=blocks.map((block,bi)=>{
     const names=block.map(i=>escapeHtml(day.esercizi[i].nome||'Esercizio')).join(' + ');
     const linked=block.length>1;
@@ -87,7 +94,7 @@ function flowOverviewHtml(day,a){
   const switchHtml=activeDayIdx!==suggestedIdx?`<button class="switch-training-pill" onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">${ICON_WARNING} Previsto: ${escapeHtml(state.days[suggestedIdx].name)} — tocca per fare ${escapeHtml(day.name)} oggi</button>`:'';
   return `<section class="flow-overview" style="--accent:${a.c}">
     <header class="flow-ov-head">
-      <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1}${w<curW?' · passata':''} · ${progress.done}/${progress.total} esercizi completati</p></div>
+      <div><h2>${escapeHtml(day.name||'Allenamento')}</h2><p>Settimana ${w+1}${w<curW?' · passata':w>curW?' · futura · modifiche':''} · ${progress.done}/${progress.total} esercizi completati</p></div>
       <button type="button" class="flow-icon-btn" onclick="openDayManagementMenu()" aria-label="Opzioni giornata">⋯</button>
     </header>
     ${weekSel}
@@ -141,7 +148,7 @@ function flowExecHtml(day,a){
     <header class="flow-ex-head">
       <button type="button" class="flow-back" onclick="flowGoOverview()">← Panoramica</button>
       <span>${escapeHtml(day.name||'')} · ${bi+1} di ${blocks.length}</span>
-      <button type="button" class="flow-icon-btn" onclick="openExerciseContextMenu(${block[0]},'${escapeJs(day.esercizi[block[0]].nome||'')}',${w}${linked?','+block[1]:''})" aria-label="Opzioni esercizio">✎</button>
+      <span class="flow-head-btns"><button type="button" class="flow-icon-btn" onclick="flowOpenEditExercise(${block[0]},${w}${linked?','+block[1]:''})" aria-label="Modifica esercizio" title="Modifica esercizio">✎</button><button type="button" class="flow-icon-btn" onclick="openExerciseContextMenu(${block[0]},'${escapeJs(day.esercizi[block[0]].nome||'')}',${w}${linked?','+block[1]:''})" aria-label="Impostazioni esercizio" title="Impostazioni esercizio">⋯</button></span>
     </header>
     <h2 class="flow-ex-title">${title}</h2>
     ${linked?`<p class="flow-ex-sub">${escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))} · alterna A1 → B1 → A2 → B2</p>`:''}
@@ -156,6 +163,50 @@ function flowExecHtml(day,a){
       <button type="button" ${prev===null?'disabled':`onclick="flowOpenExercise(${prev})"`}>← Precedente</button>
       <button type="button" class="flow-primary" ${next===null?'disabled':`onclick="flowOpenExercise(${next})"`}>Successivo →</button>
     </footer></section>`;
+}
+
+// Matita in esecuzione: apre subito la modifica di nome e serie/ripetizioni
+// obiettivo. Tutte le altre impostazioni stanno nei tre puntini accanto
+// (openExerciseContextMenu: serie Max, unisci, storico, dischi, condividi, elimina).
+function flowOpenEditExercise(exi,w,partnerExi){
+  flowCloseEditExercise();
+  const day=state.days[activeDayIdx]; if(!day) return;
+  const idxs=[exi]; if(typeof partnerExi==='number') idxs.push(partnerExi);
+  const blocks=idxs.map(i=>{
+    const ex=day.esercizi[i]; if(!ex) return '';
+    const nSets=flowSetsOf(ex,w).length;
+    return `<div class="flow-edit-block">
+      <label class="flow-edit-label">Nome esercizio<input class="flow-edit-input" type="text" value="${escapeAttr(ex.nome||'')}" aria-label="Nome esercizio" onchange="updateName(${i},this.value)"></label>
+      <label class="flow-edit-label">Serie e ripetizioni obiettivo<textarea class="flow-edit-input" rows="2" placeholder="Es. 4x8-12" aria-label="Serie e ripetizioni obiettivo" onchange="updateMeta(${i},'schema',${w},this.value)">${escapeHtml((ex.schema&&ex.schema[w])||'')}</textarea></label>
+      <div class="flow-edit-sets"><span>Serie: <b>${nSets}</b></span>
+        <button type="button" onclick="flowEditRemoveSet(${i},${w}${typeof partnerExi==='number'?','+partnerExi:''})" aria-label="Rimuovi ultima serie">− Serie</button>
+        <button type="button" onclick="flowEditAddSet(${i},${w}${typeof partnerExi==='number'?','+partnerExi:''})" aria-label="Aggiungi serie">+ Serie</button>
+      </div></div>`;
+  }).join('');
+  const el=document.createElement('div');
+  el.id='flowEditExercise'; el.className='modal-overlay ex-context-overlay';
+  el.onclick=e=>{ if(e.target===el) flowCloseEditExercise(); };
+  el.innerHTML=`<div class="ex-context-sheet" role="dialog" aria-modal="true" aria-labelledby="flowEditTitle" tabindex="-1">
+    <div class="ex-sheet-grip" aria-hidden="true"><span></span></div>
+    <div class="ex-sheet-header"><div class="ex-context-title" id="flowEditTitle">Modifica esercizio</div><button type="button" class="ex-sheet-close" aria-label="Chiudi modifica esercizio" onclick="flowCloseEditExercise()">${ICON_CLOSE}</button></div>
+    <div class="ex-sheet-content">${blocks}
+    <button type="button" class="flow-edit-done" onclick="flowCloseEditExercise()">✓ Fatto</button></div></div>`;
+  document.body.appendChild(el);
+  el.sheetCleanup=bindViridisSheet(el,el.querySelector('.ex-context-sheet'),flowCloseEditExercise);
+  vibrate(20);
+}
+function flowCloseEditExercise(){
+  const el=document.getElementById('flowEditExercise');
+  if(el){ el.sheetCleanup?.(); el.remove(); }
+  if(flowScreen==='exec') renderActive();
+}
+function flowEditAddSet(exi,w,partnerExi){
+  addSet(exi,w); if(typeof partnerExi==='number'&&partnerExi!==exi) addSet(partnerExi,w);
+  flowOpenEditExercise(typeof partnerExi==='number'?Math.min(exi,partnerExi):exi,w,typeof partnerExi==='number'?Math.max(exi,partnerExi):undefined);
+}
+async function flowEditRemoveSet(exi,w,partnerExi){
+  await removeSet(exi,w); if(typeof partnerExi==='number'&&partnerExi!==exi) await removeSet(partnerExi,w);
+  flowOpenEditExercise(typeof partnerExi==='number'?Math.min(exi,partnerExi):exi,w,typeof partnerExi==='number'?Math.max(exi,partnerExi):undefined);
 }
 // Precedente stessa serie settimana scorsa: chip sotto i campi kg/reps,
 // toccandolo riempie automaticamente SOLO i kg (le reps precedenti sono
