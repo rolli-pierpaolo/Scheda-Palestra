@@ -1305,13 +1305,15 @@ function openDayManagementMenu(){
   el.innerHTML = `
     <div class="ex-context-sheet day-management-sheet" role="dialog" aria-modal="true" aria-labelledby="dayManagementTitle" tabindex="-1">
       <div class="ex-sheet-grip" aria-hidden="true"><span></span></div>
-      <div class="ex-sheet-header"><div class="ex-context-title" id="dayManagementTitle">${escapeHtml(day.name||'Giornata')}</div><button class="ex-sheet-close" type="button" onclick="closeDayManagementMenu()" aria-label="Chiudi opzioni giornata">${ICON_CLOSE}</button></div>
+      <div class="ex-sheet-header"><div><div class="ex-context-title" id="dayManagementTitle">${escapeHtml(day.name||'Giornata')}</div><div class="day-menu-sub">Settimana ${(state.currentWeek||0)+1} · ${progress.done}/${progress.total} esercizi completati</div></div><button class="ex-sheet-close" type="button" onclick="closeDayManagementMenu()" aria-label="Chiudi opzioni giornata">${ICON_CLOSE}</button></div>
       <div class="ex-sheet-content">
       <div class="ex-context-group-label">Organizza</div>
-      ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()">${ICON_REORDER} Riordina esercizi</button>`:''}
+      <button class="ex-context-action day-menu-add" onclick="closeDayManagementMenu();addExercise(${activeDayIdx})"><span class="day-menu-ico">+</span><span class="day-menu-copy"><b>Aggiungi esercizio</b><small>Nuovo esercizio in questa giornata</small></span><span class="ex-context-action-chevron">›</span></button>
+      ${day.esercizi.length>1?`<button class="ex-context-action" onclick="closeDayManagementMenu();toggleReorderMode()"><span class="day-menu-ico">${ICON_REORDER}</span><span class="day-menu-copy"><b>Riordina esercizi</b><small>Cambia l'ordine della giornata</small></span><span class="ex-context-action-chevron">›</span></button>`:''}
       <div class="ex-context-group-label">Vista</div>
-      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()">${trainingFocusMode ? '↙' : '⛶'} ${trainingFocusMode ? 'Esci dalla modalità allenamento grande' : 'Modalità allenamento grande'}</button>
-      <div class="ex-context-group-label">Avanzamento · ${progress.done} di ${progress.total} esercizi completati</div>
+      <button class="ex-context-action" onclick="closeDayManagementMenu();flowOpenClassic()"><span class="day-menu-ico">▦</span><span class="day-menu-copy"><b>Settimane e dettagli</b><small>Settimane future, note e dettagli esercizi</small></span><span class="ex-context-action-chevron">›</span></button>
+      <button class="ex-context-action" onclick="closeDayManagementMenu();toggleTrainingFocusMode()"><span class="day-menu-ico">${trainingFocusMode ? '↙' : '⛶'}</span><span class="day-menu-copy"><b>${trainingFocusMode ? 'Esci dalla modalità allenamento grande' : 'Modalità allenamento grande'}</b><small>Numeri e campi più grandi</small></span><span class="ex-context-action-chevron">›</span></button>
+      <div class="ex-context-group-label">Avanzamento</div>
       ${isClosed
         ? `<button class="ex-context-action day-finish-action" onclick="closeDayManagementMenu();openFinishWorkoutModal(${activeDayIdx})">${ICON_CHECK} Termina giornata</button>`
         : `<button class="ex-context-action day-skip-action" onclick="closeDayManagementMenu();skipRemainingExercisesForDay()">${ICON_WARNING} Salta gli esercizi rimanenti</button>`}

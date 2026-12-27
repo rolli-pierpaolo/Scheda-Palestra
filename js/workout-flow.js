@@ -4,6 +4,8 @@
 // in allenamento, salvati per esercizio singolo). Niente timer recupero.
 let flowScreen = 'overview'; // 'overview' | 'exec' | 'classic'
 let flowDayKey = null;
+let flowDeleteBlock = null; // indice blocco con tasto Elimina visibile (pressione lunga)
+let flowLongPressFired = false;
 try{ if(typeof restPreferences!=='undefined' && restPreferences.enabled){ restPreferences.enabled=false; saveRestPreferences(); } }catch(e){}
 try{ if(typeof stopWorkoutRest==='function') stopWorkoutRest(); }catch(e){}
 
@@ -37,6 +39,7 @@ renderActiveInner = function(){
   document.body.classList.toggle('flow-exec',flowScreen==='exec');
   document.body.classList.toggle('flow-overview',flowScreen!=='exec');
   main.innerHTML = flowScreen==='exec' ? flowExecHtml(day,a) : flowOverviewHtml(day,a);
+  if(flowScreen!=='exec') flowBindOverviewLongPress();
   updateBlockFinishTab(); updateWorkoutTopbarTitle();
   window.scrollTo({top:0,behavior:'instant'});
 };
@@ -68,10 +71,11 @@ function flowOverviewHtml(day,a){
     const nSets=flowSequence(day,block,w).length;
     const st=flowBlockStatus(day,block,w);
     const stLabel=st==='done'?'✓ Completato':st==='doing'?'In corso':'Da iniziare';
-    return `<button type="button" class="flow-ov-row ${st}" onclick="flowOpenExercise(${block[0]})" aria-label="Apri ${escapeAttr(day.esercizi[block[0]].nome||'esercizio')}">
+    const delHtml = flowDeleteBlock===bi ? `<span class="flow-ov-del">${block.map(i=>`<button type="button" class="flow-del-btn" onclick="event.stopPropagation();flowDeleteExercise(${i})" aria-label="Elimina ${escapeAttr(day.esercizi[i].nome||'esercizio')}">🗑 Elimina${linked?' '+escapeHtml(day.esercizi[i].nome||''):''}</button>`).join('')}</span>` : `<span class="flow-ov-status">${stLabel}</span>`;
+    return `<div class="flow-ov-row ${st} ${flowDeleteBlock===bi?'deleting':''}" role="button" tabindex="0" data-flow-block="${bi}" onclick="flowRowTap(${block[0]})" aria-label="Apri ${escapeAttr(day.esercizi[block[0]].nome||'esercizio')}">
       <span class="flow-ov-pos">${String(bi+1).padStart(2,'0')}</span>
       <span class="flow-ov-main"><b>${names}</b><small>${linked?escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))+' · ':''}${nSets} serie · reps per serie</small></span>
-      <span class="flow-ov-status">${stLabel}</span></button>`;
+      ${delHtml}</div>`;
   }).join('');
   const suggestedIdx=computeSuggestedDayIdx();
   const switchHtml=activeDayIdx!==suggestedIdx?`<button class="switch-training-pill" onclick="confirmSwitchTrainingDay(${activeDayIdx}, ${suggestedIdx})">${ICON_WARNING} Previsto: ${escapeHtml(state.days[suggestedIdx].name)} — tocca per fare ${escapeHtml(day.name)} oggi</button>`:'';
@@ -84,8 +88,6 @@ function flowOverviewHtml(day,a){
     ${switchHtml}
     <div class="flow-ov-list">${rows}</div>
     <footer class="flow-ov-foot">
-      <button type="button" onclick="addExercise(${activeDayIdx})">+ Aggiungi</button>
-      <button type="button" onclick="flowOpenClassic()">Settimane e dettagli</button>
       <button type="button" class="flow-primary" onclick="openFinishWorkoutModal(${activeDayIdx})">✓ Completa giorno</button>
     </footer></section>`;
 }
@@ -134,7 +136,7 @@ function flowExecHtml(day,a){
     </header>
     <h2 class="flow-ex-title">${title}</h2>
     ${linked?`<p class="flow-ex-sub">${escapeHtml(exerciseLinkLabel(day.esercizi[block[0]]))} · alterna A1 → B1 → A2 → B2</p>`:''}
-    <div class="flow-ex-meta"><span><b>${seq.length}</b> SERIE</span><span><b>${doneCount}/${seq.length}</b> FATTE</span><button type="button" onclick="flowOpenClassic()">Settimane</button></div>
+    <div class="flow-ex-meta"><span><b>${seq.length}</b> SERIE</span><span><b>${doneCount}/${seq.length}</b> FATTE</span></div>
     <div class="flow-sets">${items}</div>
     ${allDone?`<div class="flow-all-done">✓ Tutte le serie fatte</div>`:''}
     <div class="flow-ex-actions">
@@ -169,4 +171,36 @@ function flowCompleteSet(exi,w,si){
 }
 function flowReopenOrFocus(exi,w,si){
   if(flowSetDone(exi,w,si)){ reopenSeriesUI(exi,w,si); renderActive(); }
+}
+function flowRowTap(exi){
+  if(flowLongPressFired){ flowLongPressFired=false; return; }
+  if(flowDeleteBlock!==null){ flowDeleteBlock=null; renderActive(); return; }
+  flowOpenExercise(exi);
+}
+function flowBindOverviewLongPress(){
+  document.querySelectorAll('.flow-ov-row[data-flow-block]').forEach(row=>{
+    let timer=null, sx=0, sy=0;
+    const cancel=()=>{ if(timer){clearTimeout(timer);timer=null;} };
+    row.addEventListener('pointerdown',e=>{
+      if(e.target.closest('.flow-del-btn')) return;
+      sx=e.clientX; sy=e.clientY;
+      cancel();
+      timer=setTimeout(()=>{
+        timer=null; flowLongPressFired=true;
+        flowDeleteBlock=Number(row.dataset.flowBlock);
+        if(typeof vibrate==='function') vibrate(25);
+        renderActive();
+      },520);
+    });
+    row.addEventListener('pointermove',e=>{ if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10) cancel(); });
+    row.addEventListener('pointerup',cancel);
+    row.addEventListener('pointercancel',cancel);
+    row.addEventListener('pointerleave',cancel);
+    row.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+}
+async function flowDeleteExercise(exi){
+  flowDeleteBlock=null;
+  await deleteExercise(exi); // conferma + annulla esistenti
+  renderActive();
 }
