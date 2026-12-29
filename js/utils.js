@@ -128,6 +128,9 @@ let quickNumberInput = null;
 let quickKeyboardMode = 'numbers';
 let quickKeyboardOriginScrollY = null;
 let suppressQuickKeyboardClickUntil = 0;
+let quickKeyboardPointerAt = 0;
+let lastPointerDownEl = null;
+let lastPointerDownAt = 0;
 let quickKeyboardCloseTimer = null;
 let quickKeyboardRestoreTimer = null;
 let quickKeyboardInteractionUntil = 0;
@@ -225,7 +228,7 @@ function revealQuickKeyboardInput(){
   if(delta > 6) moveQuickKeyboardScroll(window.scrollY + Math.ceil(delta));
 }
 function clearQuickKeyboardScrollSpace(){
-  document.body.classList.remove('quick-keyboard-open');
+  document.body.classList.remove('quick-keyboard-open','quick-keyboard-lock');
   document.body.style.removeProperty('--quick-keyboard-space');
 }
 function restoreQuickKeyboardScroll(){
@@ -254,10 +257,14 @@ function showQuickKeyboardBar(bar){
   clearTimeout(quickKeyboardRestoreTimer);
   bar.hidden = false;
   bar.classList.remove('is-closing');
+  // Mentre si inseriscono dati niente cambio pagina: tab/nav fuori
+  // dalla card diventano inattive (CSS body.quick-keyboard-open).
+  document.body.classList.add('quick-keyboard-lock');
 }
 function hideQuickKeyboardBar(bar){
   if(bar.hidden || bar.classList.contains('is-closing')) return;
   bar.classList.add('is-closing');
+  document.body.classList.remove('quick-keyboard-lock');
   clearTimeout(quickKeyboardCloseTimer);
   quickKeyboardCloseTimer = setTimeout(()=>{
     if(!quickNumberInput){
@@ -394,8 +401,25 @@ function finishQuickKeyboardInput(){
 
 document.addEventListener('pointerdown', event=>{
   const target = event.target;
-  if(isQuickNumberTarget(target)){
-    if(window.matchMedia && window.matchMedia('(pointer:coarse)').matches) target.inputMode = 'none';
+  lastPointerDownEl = target; lastPointerDownAt = Date.now();
+  // Tap sul campo (o sulla sua label): attiva subito al pointerdown,
+  // senza aspettare il click e senza focus nativo che su iOS fa
+  // scrollare/spostare la schermata. Tocchi rapidi kg<->reps restano
+  // sul campo toccato anche se un click sintetico viene soppresso.
+  const labelInput = (!isQuickNumberTarget(target) && target?.closest && !target.closest('button,a,select,textarea'))
+    ? target.closest('label')?.querySelector('input.set-input') : null;
+  const numberTarget = isQuickNumberTarget(target) ? target
+    : (labelInput && isQuickNumberTarget(labelInput) ? labelInput : null);
+  if(numberTarget && usesTouchKeyboard()){
+    numberTarget.inputMode = 'none';
+    if(document.activeElement !== numberTarget){
+      event.preventDefault();
+      numberTarget.focus({preventScroll:true});
+      try{ const n=numberTarget.value.length; numberTarget.setSelectionRange(n,n); }catch(e){}
+    }
+    // Niente prime qui: uno swipe che parte dal campo non deve aprire
+    // la tastiera. Si apre al click (tap completo), come prima; se è
+    // già aperta resta aperta (pinned) cambiando campo.
   }
   const finishButton = target?.closest?.('.series-finish');
   if(finishButton && quickNumberInput){
@@ -405,6 +429,7 @@ document.addEventListener('pointerdown', event=>{
   const keyboardArea = target && target.closest && target.closest('#quickNumberBar');
   if(keyboardArea){
     suppressQuickKeyboardClickUntil = Date.now()+600;
+    quickKeyboardPointerAt = Date.now();
     quickKeyboardInteractionUntil = Date.now()+120;
     const key = target.closest('#quickNumberBar button');
     if(key){
@@ -428,17 +453,45 @@ document.addEventListener('click', event=>{
   // e subito dopo si tocca il campo successivo, e quel tap veniva perso (tastiera
   // ferma sul campo vecchio, da ritoccare). I tap sui campi numero passano sempre.
   const clickOnNumberField = isQuickNumberTarget(event.target);
-  if(!clickOnNumberField && (Date.now() < suppressQuickKeyboardClickUntil || (event.target && event.target.closest && event.target.closest('#quickNumberBar')))){
+  if(!clickOnNumberField && quickKeyboardIsOpen() && event.target.closest &&
+     event.target.closest('.bottom-nav,.topbar,.day-tabs,.flow-ex-nav,.flow-back,.flow-head-btns,.flow-note-row,.flow-set.small,.flow-ex-actions,.flow-week-sel')){
+    event.preventDefault(); event.stopImmediatePropagation(); return;
+  }
+  if(!clickOnNumberField && document.body.classList.contains('flow-exec') &&
+     Date.now() < (window.__flowGuardUntil||0) &&
+     !(event.target.closest && event.target.closest('#quickNumberBar'))){
+    event.preventDefault(); event.stopImmediatePropagation(); return;
+  }
+  // Sopprimi solo il click fantasma: quello senza un proprio
+  // pointerdown dopo il tocco sulla tastiera (trapassa sotto la barra
+  // quando si chiude/si muove). Un tap vero e rapido su Completa
+  // serie/Successivo/stepper dopo Fine o dopo una cifra ha il suo
+  // pointerdown: deve passare subito, non essere ingoiato per 600ms
+  // (poi il secondo tap, a layout spostato, cliccava altro).
+  const ownPointer = lastPointerDownEl && lastPointerDownAt > quickKeyboardPointerAt &&
+    (lastPointerDownEl === event.target ||
+     (lastPointerDownEl.contains && lastPointerDownEl.contains(event.target)) ||
+     (event.target.contains && event.target.contains(lastPointerDownEl)));
+  if(!clickOnNumberField && !ownPointer && (Date.now() < suppressQuickKeyboardClickUntil || (event.target && event.target.closest && event.target.closest('#quickNumberBar')))){
     event.preventDefault();
     event.stopImmediatePropagation();
     return;
   }
-  if(isQuickNumberTarget(event.target)){
+  if(event.target && event.target.closest && event.target.closest('#quickNumberBar')){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  const clickLabelInput = (!isQuickNumberTarget(event.target) && event.target.closest && !event.target.closest('button,a'))
+    ? event.target.closest('label')?.querySelector('input.set-input') : null;
+  const clickNumber = isQuickNumberTarget(event.target) ? event.target
+    : (clickLabelInput && isQuickNumberTarget(clickLabelInput) ? clickLabelInput : null);
+  if(clickNumber){
     if(usesTouchKeyboard()){
       event.preventDefault();
-      event.target.focus({preventScroll:true});
+      clickNumber.focus({preventScroll:true});
     }
-    primeQuickKeyboardInput(event.target);
+    primeQuickKeyboardInput(clickNumber);
   }
 }, true);
 document.addEventListener('keydown', event=>{

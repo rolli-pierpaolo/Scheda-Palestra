@@ -151,7 +151,7 @@ function flowBindSwipeBack(){
   el.addEventListener('touchend', end, {passive:true});
   el.addEventListener('touchcancel', cancel, {passive:true});
 }
-function flowOpenExercise(exi){ flowManualSet=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
+function flowOpenExercise(exi){ flowManualSet=null; flowCompareKey=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
 function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
 function flowBlockOf(day,exi){ return computeExerciseBlocks(day).find(b=>b.includes(exi))||[exi]; }
 function flowSetsOf(ex,w){ const s=ex.sets&&ex.sets[w]; return (s&&s.length)?s:[{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}]; }
@@ -249,7 +249,7 @@ function flowExecHtml(day,a){
         ${linked?`<div class="flow-now-do">Ora fai: ${escapeHtml(ex.nome||'')} (${exi===block[0]?'A':'B'}${si+1})</div>`:''}
         ${pres.target?`<div class="flow-target">Obiettivo ${linked?(exi===block[0]?'A':'B')+(si+1):'serie '+(si+1)}: <b>${escapeHtml(pres.target)}</b>${pres.extras?` <small>${escapeHtml(pres.extras)}</small>`:''}</div>`:''}
         <div class="flow-fields">
-          <label><span>PESO KG</span><span class="flow-kg"><button type="button" class="stepper" aria-label="Riduci peso" onclick="stepSet(${exi},${w},${si},-2.5,this);flowRefreshSoon()">−</button><input type="text" class="set-input flow-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr});flowRefreshSoon()"><button type="button" class="stepper" aria-label="Aumenta peso" onclick="stepSet(${exi},${w},${si},2.5,this);flowRefreshSoon()">+</button></span></label>
+          <label><span>PESO KG</span><span class="flow-kg"><button type="button" class="stepper" aria-label="Riduci peso" onclick="stepSet(${exi},${w},${si},-2.5,this);flowAfterStepper()">−</button><input type="text" class="set-input flow-input" aria-label="Peso serie ${si+1}" placeholder="0" value="${escapeAttr(s.peso??'')}" oninput="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr},true)" onchange="updateSet(${exi},${w},${si},'peso',this.value,${recordAttr});flowRefreshSoon()"><button type="button" class="stepper" aria-label="Aumenta peso" onclick="stepSet(${exi},${w},${si},2.5,this);flowAfterStepper()">+</button></span></label>
           <label><span>RIPETIZIONI</span><input type="text" class="set-input flow-input" aria-label="Ripetizioni serie ${si+1}" placeholder="0" value="${escapeAttr(s.rip??'')}" oninput="updateSet(${exi},${w},${si},'rip',this.value,undefined,true)" onchange="updateSet(${exi},${w},${si},'rip',this.value)"></label>
         </div>
         ${maxHtml}
@@ -404,18 +404,43 @@ function flowPrevSet(ex,w,si){
 }
 function flowPreviousChip(ex,exi,w,si){
   const p=flowPrevSet(ex,w,si);
-  if(!p) return '';
+  // Riga sempre presente ad altezza fissa: quando il chip sparisce
+  // (kg inseriti) Completa serie e campi NON si spostano sotto il dito.
+  if(!p) return '<div class="flow-prev-row" aria-hidden="true"></div>';
   const hasKg=String(p.peso??'').trim(), hasRip=String(p.rip??'').trim();
-  if(!hasKg&&!hasRip) return '';
+  if(!hasKg&&!hasRip) return '<div class="flow-prev-row" aria-hidden="true"></div>';
   const key=exi+':'+w+':'+si, open=flowCompareKey===key;
   const curKg=String((flowSetsOf(ex,w)[si]||{}).peso??'').trim();
   const chip=(hasKg&&!curKg)?`<button type="button" class="flow-prev-chip" onclick="flowFillPrevious(${exi},${w},${si})" aria-label="Inserisci i kg della settimana scorsa: ${escapeAttr(p.peso)} kg">↺ Ultima volta: <b>${escapeHtml(p.peso)} kg</b></button>`:'';
-  const cmp=hasRip?`<button type="button" class="flow-compare-btn" aria-expanded="${open}" onclick="flowToggleCompare('${key}')">${open?'Nascondi':'Confronta'}</button>`:'';
+  const cmp=hasRip?`<button type="button" class="flow-compare-btn" aria-expanded="${open}" onclick="flowToggleCompare('${key}',this)">${open?'Nascondi':'Confronta'}</button>`:'';
   const out=open&&hasRip?`<div class="flow-compare-out" aria-live="polite">Settimana ${w}: <b>${escapeHtml(p.peso||'—')} kg × ${escapeHtml(p.rip)} rip</b></div>`:'';
-  if(!chip&&!cmp&&!out) return '';
+  if(!chip&&!cmp&&!out) return '<div class="flow-prev-row" aria-hidden="true"></div>';
   return `<div class="flow-prev-row">${chip}${cmp}</div>${out}`;
 }
-function flowToggleCompare(key){ flowCompareKey=(flowCompareKey===key?null:key); renderActive(); }
+function flowToggleCompare(key,btn){
+  flowCompareKey=(flowCompareKey===key?null:key);
+  // Sul posto, senza rerender: la card non si ridisegna sotto il dito.
+  const row=btn&&btn.closest('.flow-prev-row');
+  if(!row){ renderActive(); return; }
+  const open=flowCompareKey===key;
+  btn.textContent=open?'Nascondi':'Confronta';
+  btn.setAttribute('aria-expanded',String(open));
+  let out=row.parentElement.querySelector('.flow-compare-out');
+  if(open&&!out){
+    const [exi,w,si]=key.split(':').map(Number);
+    const ex=state.days[activeDayIdx].esercizi[exi], p=flowPrevSet(ex,w,si);
+    if(p){ out=document.createElement('div'); out.className='flow-compare-out'; out.setAttribute('aria-live','polite');
+      out.innerHTML='Settimana '+w+': <b>'+escapeHtml(p.peso||'—')+' kg × '+escapeHtml(p.rip)+' rip</b>';
+      row.after(out); }
+  } else if(!open&&out) out.remove();
+}
+function flowAfterStepper(){
+  // Niente rerender a ogni tocco +/-: il valore è già nel campo.
+  // Via solo il chip Ultima volta (riga ad altezza fissa: niente salti).
+  const chip=document.querySelector('.flow-set.current .flow-prev-chip');
+  const kg=document.querySelector('.flow-set.current input[aria-label^="Peso"]');
+  if(chip&&kg&&String(kg.value).trim()) chip.remove();
+}
 function flowFillPrevious(exi,w,si){
   const ex=state.days[activeDayIdx].esercizi[exi];
   const p=flowPrevSet(ex,w,si);
@@ -444,7 +469,11 @@ function flowRefreshSoon(delay){
     renderActive();
   },delay||60);
 }
+let flowLastCompleteAt=0, flowLastCompleteKey='';
 function flowCompleteSet(exi,w,si){
+  const nowC=Date.now(), keyC=exi+':'+w+':'+si;
+  if(keyC===flowLastCompleteKey && nowC-flowLastCompleteAt<600) return;
+  flowLastCompleteAt=nowC; flowLastCompleteKey=keyC;
   prepareWorkoutIdentity();
   if(typeof isViewingShared==='function'&&isViewingShared())return;
   if(!document.getElementById('quickNumberBar')?.hidden||isQuickNumberTarget(document.activeElement)) finishQuickKeyboardInput();
@@ -452,13 +481,17 @@ function flowCompleteSet(exi,w,si){
   if(!entries.length||entries.some(s=>!String(s.rip??'').trim()||!String(s.peso??'').trim())){
     ViridisToast('Inserisci peso e ripetizioni di tutta la serie, inclusi eventuali Max.');return;
   }
-  flowManualSet=null;
+  flowManualSet=null; flowCompareKey=null;
   entries.forEach(s=>finishedSeriesUI.set(seriesEntryKeys.get(s),`${s.peso}|${s.rip}`));
   saveFinishedSeriesUI();
   recordExerciseDate(state.days[activeDayIdx].esercizi[exi],w);
   saveState(); vibrate(15);
   const day=state.days[activeDayIdx], block=flowBlockOf(day,exi), seq=flowSequence(day,block,w);
   const allDone=seq.every(({exi:i,si:j})=>flowSetDone(i,w,j));
+  // La card successiva sta in un'altra posizione: per 550ms niente
+  // click su chip/serie/bottoni, così un doppio tocco rapido su
+  // Completa non finisce sul chip Ultima volta della serie nuova.
+  window.__flowGuardUntil=Date.now()+550;
   renderActive();
   if(allDone && !(day.esercizi[block[0]].weekDone&&day.esercizi[block[0]].weekDone[w])){
     requestWeekDoneConfirm(block[0],w,day.esercizi[block[0]].nome);
@@ -466,6 +499,9 @@ function flowCompleteSet(exi,w,si){
 }
 let flowSetTap = {key:'', t:0, timer:null};
 function flowReopenOrFocus(exi,w,si){
+  // Con la tastiera aperta le serie piccole non reagiscono: un tocco
+  // rapido/slittato non deve cambiare serie mentre si scrive.
+  if(typeof quickKeyboardIsOpen==='function'&&quickKeyboardIsOpen()) return;
   // Doppio tocco a mano (ondblclick inaffidabile su iOS): apre quella
   // serie come card modificabile. Tocco singolo: comportamento attuale
   // (serie fatta si riapre, in attesa non succede nulla).

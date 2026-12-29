@@ -247,3 +247,35 @@ details.flow-note-desc summary{cursor:pointer;list-style:none;font-size:12px;tex
 details.flow-note-desc summary::-webkit-details-marker{display:none}
 details.flow-note-desc summary span{transition:transform .2s;font-size:16px}
 details.flow-note-desc[open] summary span{transform:rotate(90deg)}
+
+/* Tocchi rapidi kg/reps (2026-12-29): schermata FERMA in esecuzione.
+   Niente animazioni che spostano card/tastiera/bottoni sotto il dito:
+   un tap rapido deve colpire sempre l'elemento visto. */
+.flow-set.current{animation:none}
+body.flow-exec button:active,body.flow-exec .flow-prev-chip:active{transform:none}
+body.flow-exec .quick-number-bar,body.flow-exec .quick-number-bar:not([hidden]):not(.is-closing){animation:none!important;transition:none!important;touch-action:none}
+body.flow-exec .quick-number-bar.is-closing{opacity:0;transform:none;pointer-events:none}
+body.flow-exec .quick-number-bar button:active,body.flow-exec .quick-number-bar button.is-pressed{transform:none}
+.quick-number-bar{touch-action:none}
+section.flow-exec input.set-input,section.flow-exec button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* Riga chip/Confronta ad altezza fissa anche quando è vuota o il chip
+   sparisce: Completa serie e campi non saltano mai. */
+.flow-prev-row{min-height:46px;align-items:stretch}
+.flow-set.current.has-max .flow-prev-row{min-height:40px}
+/* Altezza stabile: svh non cambia con la barra Safari che appare/
+   sparisce (dvh sì, e comprimeva la card durante l'inserimento). */
+html:has(body.flow-exec),body.flow-exec{height:100svh}
+section.flow-exec{height:calc(100svh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* Tastiera aperta = si inseriscono dati: tab e navigazione fuori dalla
+   card visibili ma inattive, niente cambio pagina per errore.
+   Tornano attive appena si chiude con Fine. */
+body.quick-keyboard-lock .bottom-nav,body.quick-keyboard-lock .topbar,
+body.quick-keyboard-lock .day-tabs,body.quick-keyboard-lock .flow-ex-nav,
+body.quick-keyboard-lock .flow-back,body.quick-keyboard-lock .flow-head-btns,
+body.quick-keyboard-lock .flow-note-row,body.quick-keyboard-lock .flow-set.small,
+body.quick-keyboard-lock .flow-ex-actions,body.quick-keyboard-lock .flow-week-sel{
+  pointer-events:none!important;opacity:.32;filter:saturate(.4)}
+/* Confronto settimana scorsa: overlay sulla card, non spinge i campi */
+.flow-set.current{position:relative}
+.flow-compare-out{position:absolute;left:12px;right:12px;bottom:118px;z-index:6;background:var(--panel2);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.flow-set.current.has-max .flow-compare-out{bottom:104px}
