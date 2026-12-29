@@ -55,7 +55,15 @@ renderActiveInner = function(){
     return;
   }
   prepareWorkoutIdentity();
-  if(typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
+  // Tastiera rapida aperta in esecuzione: un rerender (es. onchange kg
+  // passando a reps, sync) non deve chiuderla né perdere il campo.
+  // Ricorda campo attivo e ripristinalo dopo il replace dell'HTML.
+  const kbRestore=(flowScreen==='exec' && typeof quickKeyboardIsOpen==='function' && quickKeyboardIsOpen() &&
+    document.activeElement && document.activeElement.matches && document.activeElement.matches('#viewActive input.set-input'))
+    ? {label:document.activeElement.getAttribute('aria-label'),
+       start:document.activeElement.selectionStart, end:document.activeElement.selectionEnd}
+    : null;
+  if(!kbRestore && typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
   day.esercizi.forEach(ex=>{ if(syncMaxLayoutsForward(ex)) saveState(); });
   const a=dayAccent(day,activeDayIdx);
   updateThemeColor();
@@ -71,6 +79,19 @@ renderActiveInner = function(){
   main.innerHTML = flowScreen==='exec' ? flowExecHtml(day,a) : flowOverviewHtml(day,a);
   if(flowScreen!=='exec') flowBindOverviewLongPress(); else flowBindSwipeBack();
   updateBlockFinishTab(); updateWorkoutTopbarTitle();
+  if(kbRestore){
+    // Niente animazione d'ingresso (opacity .4 = lampeggio) e niente
+    // scroll a zero mentre si scrive: stesso campo, stessa tastiera.
+    const sec=main.querySelector('section.flow-exec');
+    if(sec) sec.classList.add('flow-no-anim');
+    const input=[...main.querySelectorAll('input.set-input')].find(i=>i.getAttribute('aria-label')===kbRestore.label);
+    if(input){
+      input.focus({preventScroll:true});
+      try{ input.setSelectionRange(kbRestore.start,kbRestore.end); }catch(e){}
+      if(typeof primeQuickKeyboardInput==='function') primeQuickKeyboardInput(input);
+    } else if(typeof resetQuickKeyboardUI==='function') resetQuickKeyboardUI();
+    return;
+  }
   window.scrollTo({top:0,behavior:'instant'});
 };
 function flowGoOverview(){ flowScreen='overview'; renderActive(); }
@@ -85,8 +106,14 @@ function flowBindSwipeBack(){
   let sx=0, sy=0, dx=0, t0=0, tracking=false, horizontal=false;
   el.addEventListener('touchstart', e=>{
     if(e.touches.length!==1) return;
-    if(e.target.closest('input,textarea,select')) return;
-    if(document.querySelector('.viridis-dialog-overlay,#exContextMenu,#flowEditExercise')) return;
+    // Con la tastiera rapida aperta niente swipe-back: in palestra un
+    // dito che scivola su card/bottoni non deve buttare fuori
+    // dall'esercizio. Indietro resta la freccia in alto.
+    if(typeof quickKeyboardIsOpen==='function' && quickKeyboardIsOpen()) return;
+    // Solo da zone non interattive: bottoni, label dei campi, serie
+    // piccole e note non avviano mai la navigazione.
+    if(e.target.closest('input,textarea,select,button,label,a,[role="button"],#quickNumberBar')) return;
+    if(document.querySelector('.viridis-dialog-overlay,#exContextMenu,#flowEditExercise,#flowNoteSheet')) return;
     sx=e.touches[0].clientX; sy=e.touches[0].clientY; dx=0; t0=Date.now(); tracking=true; horizontal=false;
     el.style.transition='none';
   }, {passive:true});
@@ -103,9 +130,10 @@ function flowBindSwipeBack(){
   }, {passive:false});
   const end=()=>{
     if(!tracking) return; tracking=false;
-    const dt=Math.max(1,Date.now()-t0), velocity=dx/dt;
     el.style.transition='transform .22s ease, opacity .22s ease';
-    if(horizontal && (dx>90 || (dx>45 && velocity>0.45))){
+    // Solo swipe chiaro e lungo: niente scorciatoia "corto ma veloce",
+    // che in palestra scattava per sbaglio.
+    if(horizontal && dx>90 && !(typeof quickKeyboardIsOpen==='function' && quickKeyboardIsOpen())){
       el.style.transform='translateX(100%)'; el.style.opacity='0.4';
       setTimeout(()=>{ el.style.transform=''; el.style.opacity=''; el.style.transition=''; flowGoOverview(); }, 180);
     } else {
@@ -113,8 +141,15 @@ function flowBindSwipeBack(){
     }
     dx=0; horizontal=false;
   };
+  // touchcancel = gesto interrotto dal sistema: annulla, non navigare.
+  const cancel=()=>{
+    if(!tracking) return; tracking=false;
+    el.style.transition='transform .22s ease, opacity .22s ease';
+    el.style.transform=''; el.style.opacity='';
+    dx=0; horizontal=false;
+  };
   el.addEventListener('touchend', end, {passive:true});
-  el.addEventListener('touchcancel', end, {passive:true});
+  el.addEventListener('touchcancel', cancel, {passive:true});
 }
 function flowOpenExercise(exi){ flowManualSet=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
 function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
@@ -388,10 +423,27 @@ function flowFillPrevious(exi,w,si){
   const record=getRecordForExercise(ex.nome);
   if(String(p.peso??'').trim()) updateSet(exi,w,si,'peso',String(p.peso),record?record.peso:null); // solo kg, mai le reps
   if(typeof vibrate==='function') vibrate(15);
-  renderActive();
+  // Aggiorna sul posto senza rerender: se la tastiera è aperta deve
+  // restare aperta per scrivere subito le reps.
+  const input=document.querySelector(`.flow-set.current input[aria-label="Peso serie ${si+1}"]`);
+  const chip=document.querySelector('.flow-prev-chip');
+  if(input && chip){ input.value=String(p.peso); input.setAttribute('value',String(p.peso)); chip.remove(); }
+  else renderActive();
 }
 let flowRefreshTimer=null;
-function flowRefreshSoon(){ clearTimeout(flowRefreshTimer); flowRefreshTimer=setTimeout(()=>{ if(flowScreen==='exec') renderActive(); },60); }
+function flowRefreshSoon(delay){
+  clearTimeout(flowRefreshTimer);
+  flowRefreshTimer=setTimeout(()=>{
+    if(flowScreen!=='exec') return;
+    // Mai rerender mentre la tastiera rapida è aperta: distruggerebbe
+    // il campo focalizzato e chiuderebbe la tastiera (bug 2026-12-29,
+    // passaggio kg -> reps). I valori sono già in stato e a schermo;
+    // il refresh (chip Ultima volta ecc.) parte appena la tastiera
+    // si chiude davvero.
+    if(typeof quickKeyboardIsOpen==='function' && quickKeyboardIsOpen()){ flowRefreshSoon(300); return; }
+    renderActive();
+  },delay||60);
+}
 function flowCompleteSet(exi,w,si){
   prepareWorkoutIdentity();
   if(typeof isViewingShared==='function'&&isViewingShared())return;

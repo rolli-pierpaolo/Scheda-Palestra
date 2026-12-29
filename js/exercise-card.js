@@ -1655,7 +1655,10 @@ function stepSet(exi, w, si, delta, btn){
   let next = Math.min(1000, Math.max(0, Math.round((cur+delta)*10)/10));
   const record = getRecordForExercise(ex.nome);
   ex.sets[w][si].peso = next;
-  const input = btn.closest('.kg-wrap').querySelector('.set-input');
+  // .flow-kg è il markup del flusso esecuzione: senza, il valore
+  // steppato si vedeva solo dopo un rerender che chiudeva la tastiera.
+  const wrap = btn.closest('.kg-wrap,.flow-kg');
+  const input = wrap && wrap.querySelector('.set-input');
   if(input) input.value = next;
   saveState();
   if(record && next>record.peso && !ex.sets[w][si].dropset){

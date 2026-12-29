@@ -195,10 +195,19 @@ function updateQuickKeyboardAccent(bar){
   const day = typeof state !== 'undefined' && state && state.days && state.days[activeDayIdx];
   if(day && typeof dayAccent === 'function') bar.style.setProperty('--accent', dayAccent(day,activeDayIdx).c);
 }
+function quickKeyboardIsOpen(){
+  const bar = document.getElementById('quickNumberBar');
+  return !!(bar && !bar.hidden);
+}
 function revealQuickKeyboardInput(){
   const input = quickNumberInput;
   const bar = document.getElementById('quickNumberBar');
   if(!input || !bar || bar.hidden) return;
+  // Esecuzione esercizio: schermo singolo senza scroll (overflow hidden).
+  // Lo scroll automatico qui non può rivelare nulla (il campo è già
+  // visibile sopra la tastiera) e su iOS produce solo rimbalzo/lampeggio
+  // dello sfondo: niente scroll, niente padding extra.
+  if(document.body.classList.contains('flow-exec')){ document.body.classList.add('quick-keyboard-open'); return; }
   const barBox = bar.getBoundingClientRect();
   const keyboardHeight = Math.ceil(barBox.height);
   if(keyboardHeight){

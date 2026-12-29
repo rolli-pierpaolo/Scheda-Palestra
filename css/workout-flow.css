@@ -45,6 +45,8 @@ section.flow-exec{height:calc(100dvh - 28px - env(safe-area-inset-top) - env(saf
 .flow-set{border:1px solid var(--line);background:var(--panel);border-radius:16px;color:var(--text)}
 .flow-set.current{flex:0 1 360px;height:360px;min-height:270px;border-color:var(--accent,var(--green));padding:12px;display:flex;flex-direction:column;gap:8px;animation:flowGrow .45s ease}
 @keyframes flowGrow{from{opacity:.4;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+/* Rerender mentre si scrive: niente animazione d'ingresso (lampeggio) */
+section.flow-exec.flow-no-anim .flow-set.current{animation:none}
 .flow-set.small{flex:0 1 42px;min-height:30px;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;font:inherit;text-align:left}
 .flow-set.small b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
 .flow-set.small span{flex:1;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
