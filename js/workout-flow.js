@@ -2,7 +2,8 @@
 // singolo esercizio in uno schermo. I dati restano quelli esistenti:
 // esercizi singoli, uniti solo da linkGroupId (jump set/superserie alternati
 // in allenamento, salvati per esercizio singolo). Niente timer recupero.
-let flowScreen = 'overview'; // 'overview' | 'exec' | 'classic'
+let flowScreen = 'overview';
+let flowUserOverview=false; // indietro volontario: non riaprire esercizio da solo // 'overview' | 'exec' | 'classic'
 let flowDayKey = null;
 let flowDeleteBlock = null; // indice blocco con tasto Elimina visibile (pressione lunga)
 let flowLongPressFired = false;
@@ -10,6 +11,33 @@ let flowWeek = null; // settimana mostrata in panoramica/esecuzione (null = in c
 let flowCompareKey = null; // confronto aperto nella card serie corrente
 let flowManualSet = null; // serie aperta a mano con doppio tocco (settimana attuale)
 let flowFutureConfirmedWeek = null; // settimana futura aperta solo dopo doppio tocco + conferma
+// Posizione nel flusso persistita: bloccare il telefono o uscire dall'app
+// mentre si è dentro un esercizio (anche senza aver segnato un peso) deve
+// riportare nello stesso esercizio, non alla lista.
+const FLOW_POS_KEY='scheda_wo18_flow_pos_v1';
+function flowSavePos(){
+  try{
+    if(flowScreen==='exec') localStorage.setItem(FLOW_POS_KEY, JSON.stringify({screen:'exec',dayIdx:activeDayIdx,exi:activeExerciseIdx,week:flowWeek,future:flowFutureConfirmedWeek,curWeek:state.currentWeek||0}));
+    else localStorage.removeItem(FLOW_POS_KEY);
+  }catch(e){}
+}
+function flowPersistedExec(){
+  try{ const pos=JSON.parse(localStorage.getItem(FLOW_POS_KEY)||'null');
+    if(pos&&pos.screen==='exec'&&typeof pos.dayIdx==='number'&&typeof pos.exi==='number'&&(!state.days.length||(state.days[pos.dayIdx]&&state.days[pos.dayIdx].esercizi[pos.exi]))) return pos;
+  }catch(e){}
+  return null;
+}
+(function flowRestorePos(){
+  const pos=flowPersistedExec(); if(!pos) return;
+  activeDayIdx=pos.dayIdx; activeExerciseIdx=pos.exi;
+  flowWeek=(typeof pos.week==='number')?pos.week:null;
+  flowFutureConfirmedWeek=(typeof pos.future==='number')?pos.future:null;
+  flowScreen='exec';
+  // Sessione avviata entrando nell'esercizio, anche senza peso/reps:
+  // senza questo al rientro la sessione veniva cancellata (nessun
+  // "progresso reale") e si tornava a Home/lista.
+  if(typeof markWorkoutStartedByRep==='function') markWorkoutStartedByRep();
+})();
 function flowWeekIdx(){ const cur=state.currentWeek||0; if(flowWeek===null) return cur; if(flowWeek>cur && flowWeek!==flowFutureConfirmedWeek) return cur; return Math.max(0,flowWeek); }
 let flowFutureLastTap = {w:-1, t:0};
 function flowSelectWeek(w){ const cur=state.currentWeek||0;
@@ -23,7 +51,7 @@ function flowSelectWeek(w){ const cur=state.currentWeek||0;
     return;
   }
   flowFutureLastTap={w:-1,t:0};
-  flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; renderActive(); }
+  flowWeek=(w===cur?null:w); flowDeleteBlock=null; flowScreen='overview'; flowSavePos(); renderActive(); }
 let flowFutureDialogOpen = false;
 async function flowOpenFutureWeek(w){
   const cur=state.currentWeek||0; if(w<=cur){ flowSelectWeek(w); return; }
@@ -33,16 +61,25 @@ async function flowOpenFutureWeek(w){
   const ok=await ViridisConfirmDialog('Settimana futura: la settimana '+(w+1)+' non è ancora iniziata. Vuoi entrare per apportare modifiche?', {title:'Settimana futura', acceptLabel:'Entra e modifica'});
   flowFutureDialogOpen = false;
   if(!ok) return; // annullando resta fuori
-  flowFutureConfirmedWeek=w; flowWeek=w; flowDeleteBlock=null; flowScreen='overview'; renderActive();
+  flowFutureConfirmedWeek=w; flowWeek=w; flowDeleteBlock=null; flowScreen='overview'; flowSavePos(); renderActive();
 }
 try{ if(typeof restPreferences!=='undefined' && restPreferences.enabled){ restPreferences.enabled=false; saveRestPreferences(); } }catch(e){}
 try{ if(typeof stopWorkoutRest==='function') stopWorkoutRest(); }catch(e){}
 
 const _renderActiveInnerClassic = renderActiveInner;
 renderActiveInner = function(){
+  if(!flowUserOverview && flowScreen!=='exec' && flowScreen!=='classic'){
+    const pos=flowPersistedExec();
+    if(pos && state.days[pos.dayIdx] && state.days[pos.dayIdx].esercizi[pos.exi]){
+      activeDayIdx=pos.dayIdx; activeExerciseIdx=pos.exi;
+      if(typeof pos.week==='number') flowWeek=pos.week;
+      if(typeof pos.future==='number') flowFutureConfirmedWeek=pos.future;
+      flowScreen='exec';
+    }
+  }
   const day = state.days[activeDayIdx];
   const key = activeDayIdx+':'+(state.currentWeek||0);
-  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; flowWeek=null; flowFutureConfirmedWeek=null; flowCompareKey=null; flowManualSet=null; if(!first && flowScreen!=='classic') flowScreen='overview'; }
+  if(flowDayKey!==key){ const first=flowDayKey===null; flowDayKey=key; if(!first){ flowWeek=null; flowFutureConfirmedWeek=null; } flowCompareKey=null; flowManualSet=null; if(!first && flowScreen!=='classic'){ flowScreen='overview'; flowSavePos(); } }
   if(reorderMode || editingExerciseIdx!==null || flowScreen==='classic' || !day || !day.esercizi.length){
     document.body.classList.remove('flow-exec','flow-overview');
     _renderActiveInnerClassic();
@@ -72,7 +109,7 @@ renderActiveInner = function(){
   document.body.style.setProperty('--water-base',darkenColor(a.c,0.10));
   document.body.style.setProperty('--water-mid',darkenColor(a.c,0.55));
   document.body.style.setProperty('--water-glow',darkenColor(a.c,0.85));
-  activeExerciseIdx=resolveActiveExerciseIdx(day); saveActivePos();
+  activeExerciseIdx=resolveActiveExerciseIdx(day); saveActivePos(); if(flowScreen==='exec') flowSavePos();
   document.body.style.transform=''; document.body.style.opacity=''; document.body.style.transition='';
   document.body.classList.toggle('flow-exec',flowScreen==='exec');
   document.body.classList.toggle('flow-overview',flowScreen!=='exec');
@@ -94,7 +131,7 @@ renderActiveInner = function(){
   }
   window.scrollTo({top:0,behavior:'instant'});
 };
-function flowGoOverview(){ flowScreen='overview'; renderActive(); }
+function flowGoOverview(){ flowUserOverview=true; flowScreen='overview'; flowSavePos(); renderActive(); }
 // Swipe a destra (dal bordo sinistro o fluido) per tornare alla lista
 // esercizi del giorno, con la schermata che segue il dito.
 function flowBindSwipeBack(){
@@ -151,8 +188,8 @@ function flowBindSwipeBack(){
   el.addEventListener('touchend', end, {passive:true});
   el.addEventListener('touchcancel', cancel, {passive:true});
 }
-function flowOpenExercise(exi){ flowManualSet=null; flowCompareKey=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; renderActive(); }
-function flowOpenClassic(){ flowScreen='classic'; renderActive(); }
+function flowOpenExercise(exi){ flowUserOverview=false; flowManualSet=null; flowCompareKey=null; activeExerciseIdx=exi; saveActivePos(); flowScreen='exec'; flowSavePos(); if(typeof markWorkoutStartedByRep==='function') markWorkoutStartedByRep(); renderActive(); }
+function flowOpenClassic(){ flowScreen='classic'; flowSavePos(); renderActive(); }
 function flowBlockOf(day,exi){ return computeExerciseBlocks(day).find(b=>b.includes(exi))||[exi]; }
 function flowSetsOf(ex,w){ const s=ex.sets&&ex.sets[w]; return (s&&s.length)?s:[{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''},{peso:'',rip:''}]; }
 function flowSetDone(exi,w,si){ return seriesUIFinished(seriesUIEntries(exi,w,si)); }

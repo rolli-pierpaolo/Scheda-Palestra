@@ -1,7 +1,7 @@
 function showHome(){
   try{
     const activeDay = state.days[activeDayIdx];
-    if(!activeWorkoutTimer() && workoutInProgress && (!activeDay || !dayHasRealProgressThisWeek(activeDay) || allExercisesClosed(activeDay))){
+    if(!activeWorkoutTimer() && workoutInProgress && (!activeDay || (!dayHasRealProgressThisWeek(activeDay) && !(typeof flowPersistedExec==='function' && flowPersistedExec())) || allExercisesClosed(activeDay))){
       clearWorkoutSession();
     }
     renderHome();

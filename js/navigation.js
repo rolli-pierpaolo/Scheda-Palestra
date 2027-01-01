@@ -311,7 +311,7 @@ function selectDay(i){
 }
 function goToActiveTab(){
   const activeDay = state.days[activeDayIdx];
-  const hasRealSession = activeWorkoutTimer() || workoutInProgress && dayHasRealProgressThisWeek(activeDay);
+  const hasRealSession = activeWorkoutTimer() || workoutInProgress && (dayHasRealProgressThisWeek(activeDay) || (typeof flowPersistedExec==='function' && flowPersistedExec()));
   if(!hasRealSession){
     if(workoutInProgress) clearWorkoutSession();
     const suggested = computeSuggestedDayIdx();

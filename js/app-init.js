@@ -27,7 +27,7 @@ try{
   if('clearAppBadge' in navigator) navigator.clearAppBadge().catch(()=>{});
   if(typeof initSync === 'function') initSync();
 
-  if(activeWorkoutTimer() || workoutInProgress && dayHasRealProgressThisWeek(state.days[activeDayIdx])){
+  if(activeWorkoutTimer() || workoutInProgress && (dayHasRealProgressThisWeek(state.days[activeDayIdx]) || (typeof flowPersistedExec==='function' && flowPersistedExec()))){
     renderDayTabs();
     renderActive();
     showView('active');
